@@ -1,0 +1,25 @@
+services:
+  cliprelay:
+    build:
+      context: .
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-alpine}
+    image: cliprelay:latest
+    container_name: cliprelay
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      HOST: 0.0.0.0
+      DATA_DIR: /app/data
+      MAX_FILE_MB: ${MAX_FILE_MB:-20}
+      MAX_TEXT_KB: ${MAX_TEXT_KB:-256}
+      MAX_ITEMS_PER_ROOM: ${MAX_ITEMS_PER_ROOM:-50}
+      ITEM_TTL_DAYS: ${ITEM_TTL_DAYS:-7}
+      ROOM_IDLE_TTL_DAYS: ${ROOM_IDLE_TTL_DAYS:-30}
+    volumes:
+      - cliprelay-data:/app/data
+
+volumes:
+  cliprelay-data:

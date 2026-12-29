@@ -1,0 +1,202 @@
+# OmniKit · 个人工具箱
+
+个人自用的网页工具箱：根路径 `/` 是工具箱首页，每个工具占一个子路径（以后新增工具只需在首页加一张卡片）。
+
+目前包含三个工具：
+
+- **ClipRelay**（`/cliprelay`）：跨设备网页剪贴板——在一台电脑上发送文本、图片或文件，另一台电脑打开同一个房间即可实时看到，点一下卡片就能复制或下载。
+- **DevKit**（`/devkit`）：开发者小工具集——JSON 格式化/压缩/校验、文本对比（Diff）、Base64 与 URL 编解码、MD5/SHA-1/SHA-256 哈希、随机密码、UUID v4、时间戳转换、正则测试、文本统计。全部在浏览器本地计算，数据不上传。
+- **PicPress**（`/picpress`）：图片压缩——拖入或选择 JPG / PNG / WebP 图片，调节质量、限制最大边长、转换格式（WebP / JPEG / PNG），实时对比压缩前后的体积与尺寸并下载。全部在浏览器本地处理，原图不会上传。
+
+## 功能
+
+- **OmniKit 工具箱首页**：海报式设计，分为三个占满屏幕的段落——首屏（巨字标题 + 三张工具卡组成的扇形卡组，鼠标悬浮哪张就把哪张平滑放大置顶 + 名言滚动条）、工具区（三张等宽贴纸卡，进入对应工具）、尾屏（巨字 OMNIKIT + 回到顶部）；桌面端带滚动吸附，支持浅色 / 深色主题，带巨字入场、旋转徽章、3D 倾斜卡片、滚动入场与顶部进度条等动效
+- **DevKit 开发者工具集**：8 个本地小工具，左侧切换（支持 `#json`、`#diff` 等锚点直达），支持 ⌘/Ctrl + Enter 快捷执行、一键复制结果；纯前端、离线可用，哈希在纯 JS 中实现（不依赖仅 HTTPS 可用的 Web Crypto）
+- **PicPress 图片压缩**：支持拖拽 / 点击多选 / 批量压缩，质量 30–100 可调、最大边长等比缩放、输出 WebP / JPEG / PNG 或保持原格式，单张下载或全部下载；纯前端 Canvas 处理，不依赖 HTTPS
+- **统一视觉与主题**：工具箱首页和三个工具页共用同一套纸感网格 + 色块贴纸 + 硬边投影海报风（ClipRelay 蓝、DevKit 绿、PicPress 橙）；浅色 / 深色 / 跟随系统三态切换，顶栏右上角按钮循环切换并记在浏览器本地
+- **最近房间**：在 ClipRelay 首页（工具入口页）下方显示最近进过的房间（记录在浏览器本地），点击直接进入；每条右侧的 × 可从最近列表移除（只删记录，不删除房间本身）
+- **房间码 + 分享链接**：4 位字母数字房间码（如 `A2B9`，已避开 `0/O/1/I/L` 等易混淆字符），第一台设备创建，第二台打开链接（`/cliprelay?room=A2B9`）或输入房间码即可加入；旧的 `/?room=A2B9` 链接会自动跳到 `/cliprelay?room=A2B9`
+- **实时同步**：WebSocket 推送，另一端无需刷新；断线自动重连并补拉数据
+- **三种内容**：文本（保留换行与空白）、图片（预览、点卡片复制图片）、文件（保留中文文件名）
+- **多种发送方式**：输入后发送（`⌘/Ctrl + Enter` 快捷发送）、选择文件、直接粘贴截图（`⌘/Ctrl + V`）、把文件拖进页面；多文件自动排队上传并显示进度
+- **快捷复制**：点击文本卡片复制整条内容；在卡片里选中部分文字，松开鼠标即自动复制所选内容；点击图片卡片复制图片（浏览器不支持时自动改为下载）；点击文件卡片复制文件下载链接
+- **卡片操作**：右上角纯图标按钮——图钉＝置顶 / 取消置顶（蓝色为已置顶、灰色为未置顶）、下载＝保存文件、垃圾桶＝删除；顶栏右上角的「?」可随时查看复制方式说明
+- **历史列表**：最新在前、长文本折叠展开、一键清空
+- **置顶**：置顶内容显示在顶部（宽屏为左侧固定栏）并长期保留不过期；取消置顶后恢复正常排序与过期规则
+- **删除房间**：房间内点「删除房间」，房间本身和全部内容（含置顶与文件）立即销毁，房间码失效，其他正在查看该房间的设备会断开并看到“房间已被删除”；清空全部只清内容、保留房间
+- **自动清理**：未置顶内容保留 7 天；每个房间最多 50 条（含置顶），满员时新内容挤掉最旧的未置顶内容；空闲 30 天的空房间自动删除
+- **移动端适配**，键盘可操作，支持减少动效偏好
+- 单进程零外部服务依赖，Docker 一键部署
+
+默认限制（均可通过环境变量调整）：单文件 ≤ 20 MB、文本 ≤ 256 KB、每房间 ≤ 50 条（含置顶）、未置顶内容保留 7 天（置顶内容不过期）。
+
+## 快速开始（本地）
+
+需要 Node.js 20 及以上。
+
+```bash
+npm install
+npm start
+# 打开 http://localhost:3000
+```
+
+开发时可用 `npm run dev`（文件变更自动重启），测试用 `npm test`。
+
+## 用 Docker 部署到服务器
+
+先租一台有公网 IP 的云服务器（Ubuntu 22.04 / 24.04，1 核 1G 就够；要传 20 MB 文件建议带宽不低于 3 Mbps），安装 Docker（含 compose 插件）后，把本目录上传到服务器（`scp -r` 或 `git clone`）即可。
+
+### 方式一：直接用 IP 访问（最快跑通）
+
+1. 云服务器安全组 / 防火墙放行 TCP `3000` 端口
+2. 在项目目录执行：
+
+```bash
+docker compose up -d --build
+```
+
+3. 两台设备都打开 `http://服务器公网IP:3000`
+
+> ⚠️ 非 HTTPS 环境下浏览器会限制剪贴板能力：文本复制会自动降级仍然可用，但图片的“复制图片”会退化为下载。长期使用请用下面的 HTTPS 方式。
+
+### 方式二：域名 + 自动 HTTPS（推荐）
+
+前提：
+
+- 有一个域名，A 记录已解析到服务器公网 IP
+- 安全组放行 TCP `80`、`443`（以及 UDP `443`）
+- 服务器 80 / 443 端口未被其他程序占用
+
+```bash
+cp .env.example .env
+# 编辑 .env，把 DOMAIN 改成你的域名，例如 DOMAIN=clip.example.com
+docker compose -f docker-compose.https.yml up -d --build
+```
+
+Caddy 会自动申请并续期 Let's Encrypt 证书，之后访问 `https://你的域名` 即可（WebSocket 自动走 `wss://`）。国内服务器上使用域名需要完成 ICP 备案。
+
+### 常用运维
+
+```bash
+# 查看日志
+docker compose logs -f cliprelay
+# HTTPS 方式
+docker compose -f docker-compose.https.yml logs -f
+
+# 更新代码后重新构建
+docker compose up -d --build
+
+# 停止（不删除数据卷）
+docker compose down
+```
+
+数据保存在 Docker 卷 `cliprelay-data` 的 `/app/data` 下（`store.json` 元数据 + `files/` 文件）。备份/迁移时复制该卷即可；`docker compose down -v` 会连同数据一起删除。
+
+如果服务器无法访问 Docker Hub（构建时报 `failed to fetch anonymous token` 或连接超时），可以换一个可用的镜像源构建，例如：
+
+```bash
+NODE_IMAGE=docker.1ms.run/library/node:24-alpine docker compose up -d --build
+# HTTPS 方式：
+NODE_IMAGE=docker.1ms.run/library/node:24-alpine docker compose -f docker-compose.https.yml up -d --build
+```
+
+也可以把 `NODE_IMAGE` 写进 `.env` 长期生效（镜像源地址可按实际网络情况更换）。
+
+不想用 Docker 也可以直接跑：`npm ci --omit=dev && PORT=3000 node server.js`，再用 systemd / pm2 守护，前面挂 Caddy 或 Nginx 反代并启用 HTTPS。
+
+### 没有服务器时临时使用
+
+本机 `npm start` 后，用内网穿透/隧道工具把本地端口暴露成 HTTPS 地址即可，例如：
+
+```bash
+cloudflared tunnel --url http://localhost:3000
+```
+
+拿到临时 `https://xxx.trycloudflare.com` 地址后两台设备都能访问（本机需保持开机）。仅适合临时使用。
+
+## 环境变量
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `PORT` | `3000` | 监听端口 |
+| `HOST` | `0.0.0.0` | 监听地址 |
+| `DATA_DIR` | `./data` | 数据目录（`store.json` 与 `files/`） |
+| `MAX_FILE_MB` | `20` | 单个文件大小上限（MB） |
+| `MAX_TEXT_KB` | `256` | 单条文本大小上限（KB） |
+| `MAX_ITEMS_PER_ROOM` | `50` | 每个房间保留的最大条数，超出挤掉最旧的 |
+| `ITEM_TTL_DAYS` | `7` | 未置顶内容的保留天数（置顶内容不过期） |
+| `ROOM_IDLE_TTL_DAYS` | `30` | 空房间空闲多久后自动删除 |
+| `CLEANUP_INTERVAL_MS` | `600000` | 后台清理任务的执行间隔（毫秒） |
+
+## 使用说明
+
+1. 打开首页，点 **ClipRelay** 卡片进入工具（地址 `/cliprelay`）；顶栏面包屑可以随时回工具箱或 ClipRelay 首页。
+2. 第一台设备点 **创建新房间**，进入后点顶栏的房间码即可复制分享链接（`/cliprelay?room=XXXX`），把链接发到另一台设备。
+3. 第二台设备打开链接（或在 ClipRelay 首页输入房间码）进入同一个房间。ClipRelay 首页的“最近房间”会记下进过的房间，下次可以直接点进去。
+4. 发送：
+   - 文本：输入内容后点 **发送** 或按 `⌘/Ctrl + Enter`
+   - 图片/文件：点 **上传文件或图片**、把文件拖进页面，或截图后直接 `⌘/Ctrl + V` 粘贴
+5. 复制：**点击文本卡片**复制整条内容；**拖选卡片中的部分文字**后松开鼠标即复制所选内容；**点击图片卡片**复制图片；**点击文件卡片**复制文件下载链接。
+6. 卡片右上角图标：**图钉**＝置顶 / 取消置顶（蓝色实心表示已置顶，置顶内容长期保留不受 7 天过期影响），**下载**＝保存文件，**垃圾桶**＝删除。
+7. 顶栏右上角的「?」里有复制方式说明；不用的内容可以单条删除，或 **清空全部**（只清内容、保留房间，会连同置顶内容一起清空）。
+8. 想彻底销毁房间，点列表右上角的 **删除房间**（二次确认）：房间和全部内容、文件一并删除，房间码立即失效，其他在线设备会断开并提示“房间已被删除”。
+9. 首页点 **DevKit** 卡片进入 `/devkit`，左侧切换 8 个开发者小工具，地址栏锚点（如 `/devkit#regex`）可直接定位。
+10. 首页点 **PicPress** 卡片进入 `/picpress`，拖入或选择图片，调整输出格式、质量和最大边长，结果会实时更新，点 **下载** 或 **下载全部** 保存压缩后的图片。
+
+## 安全与数据说明
+
+- 房间码是唯一访问凭证：4 位随机码共约 81 万种组合，日常使用很难撞上，但不能抵御针对性的枚举猜测；请不要把房间链接发到公开场合，敏感内容建议用完即清空。如需更长房间码，可修改 `src/rooms.js` 里的 `CODE_LENGTH`（前端 `public/app.js` 的 `formatRoomInput` / `parseRoomCode` 同步调整）。
+- 服务端以明文保存内容（不做端到端加密），数据存放于你自己的服务器 `DATA_DIR`；过期内容与对应文件会被定时清理。
+- 上传文件仅能通过 `房间码 + 条目 ID` 访问；非图片类文件一律以附件方式下载，图片仅在白名单类型下内联预览。
+- 公网使用请启用 HTTPS，否则内容与房间码会以明文经过网络传输。
+- 公网上任何人都可以调用创建房间接口，若担心被滥用，可在反向代理层加访问限制（如 IP 白名单 / Basic Auth），或把服务只放在自己的内网。
+- 当前为单进程内存 + JSON 文件存储，适合个人 / 小团队自用，不支持多实例水平扩展。
+
+## 项目结构
+
+```
+server.js                 入口：加载配置、启动服务与定时清理、优雅退出
+src/
+  config.js               环境变量解析
+  rooms.js                房间码生成与校验
+  store.js                房间/条目存储（JSON 文件 + 本地文件）、过期清理
+  app.js                  Express 路由、上传处理、静态资源、WebSocket 广播
+public/
+  index.html              工具箱首页 OmniKit（工具卡片）
+  home.css                工具箱首页样式（纸感底 / 色块贴纸 / 海报式大排版）
+  home.js                 工具箱首页首屏卡片悬浮切换逻辑
+  motion.js               通用动效：逐字入场、磁吸按钮、3D 倾斜卡片、交互点阵
+  shared.css              公共主题变量（浅色/深色）、极光/点阵/噪点背景、通用图标按钮
+  theme.js                主题切换（浅色 / 深色 / 跟随系统，圆形扩散过渡）
+  cliprelay/
+    index.html            ClipRelay 工具页（工具入口 + 最近房间 / 房间 / 错误页）
+    styles.css            ClipRelay 样式
+    app.js                ClipRelay 前端逻辑：路由、最近房间、主题提示、WebSocket 重连、上传队列、复制/下载
+  devkit/
+    index.html            DevKit 工具页（8 个小工具）
+    devkit.css            DevKit 样式（纸感 + 绿色贴纸主题）
+    devkit.js             DevKit 交互逻辑
+    hash.js               纯 JS 的 MD5 / SHA-1 / SHA-256 实现
+  picpress/
+    index.html            PicPress 图片压缩工具页
+    picpress.css          PicPress 样式（纸感 + 橙色贴纸主题）
+    picpress.js           PicPress 交互逻辑（Canvas 压缩、缩放、格式转换、下载）
+test/
+  rooms.test.js           房间码工具测试
+  store.test.js           存储与清理逻辑测试
+  api.test.js             HTTP API、上传下载、WebSocket、过期广播、页面路由测试
+  hash.test.js            纯 JS 哈希实现与 Node crypto 结果对比
+Dockerfile
+docker-compose.yml        HTTP 部署（3000 端口）
+docker-compose.https.yml  域名 + Caddy 自动 HTTPS 部署
+Caddyfile                 反向代理配置（供 https 部署使用）
+.env.example              环境变量示例
+```
+
+## 测试
+
+```bash
+npm test
+```
+
+使用 Node.js 内置测试运行器（`node --test`），覆盖房间码校验、存储上限挤出、置顶/取消置顶与满员拒绝、文件清理、过期清理、HTTP API、文件上传下载、中文文件名、大小限制、WebSocket 实时广播、未知房间关闭码、首页与三个工具页路由、纯 JS 哈希实现等场景。

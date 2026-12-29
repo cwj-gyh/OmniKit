@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F2E7">
+  <meta name="description" content="ClipRelay · 跨设备剪贴板：传文本、图片和文件。">
+  <title>ClipRelay · OmniKit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F6B000'/%3E%3Crect x='7.5' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23FFF9EC'/%3E%3Crect x='7.5' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3C/svg%3E">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/cliprelay/styles.css">
+</head>
+<body class="cliprelay">
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar" id="top">
+    <div class="shell topbar__inner">
+      <nav class="crumbs" aria-label="位置">
+        <a class="brand" href="/" aria-label="返回 OmniKit 工具箱" title="返回工具箱">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="30" height="30">
+              <rect width="32" height="32" rx="9" fill="#F6B000"/>
+              <rect x="7.5" y="7.5" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+              <rect x="17" y="7.5" width="7.5" height="7.5" rx="2.2" fill="#FFF9EC"/>
+              <rect x="7.5" y="17" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+              <rect x="17" y="17" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+            </svg>
+          </span>
+          <span class="brand__name">OMNIKIT</span>
+        </a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <a class="tool-crumb" id="tool-home-link" href="/cliprelay">ClipRelay</a>
+      </nav>
+      <div class="topbar__right">
+        <button type="button" class="room-chip" id="room-chip" hidden title="点击复制房间链接">
+          <span class="room-chip__code" id="room-code-text"></span>
+          <span class="room-chip__icon" id="room-chip-icon" aria-hidden="true"></span>
+        </button>
+        <span class="conn" id="conn-status" hidden><i class="conn__dot"></i><span class="conn__text" id="conn-text">连接中…</span></span>
+        <div class="help-wrap" id="help-wrap">
+          <button type="button" class="icon-btn" id="help-btn" aria-label="复制方式说明" aria-expanded="false" aria-controls="help-popover" title="复制方式说明" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          </button>
+          <div class="help-popover" id="help-popover" role="dialog" aria-label="复制方式说明" hidden>
+            <h3 class="help-popover__title">怎么复制</h3>
+            <ul class="help-list">
+              <li><strong>点击文本卡片</strong>：复制整条内容</li>
+              <li><strong>选中卡片里的部分文字</strong>：松开鼠标即复制所选内容</li>
+              <li><strong>点击图片卡片</strong>：复制图片（浏览器不支持时改为下载）</li>
+              <li><strong>点击文件卡片</strong>：复制文件下载链接</li>
+              <li><strong>卡片右上角图标</strong>：图钉＝置顶 / 取消置顶（蓝色为已置顶）、下载＝保存文件、垃圾桶＝删除</li>
+            </ul>
+          </div>
+        </div>
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" title="主题：跟随系统（点击切换）" aria-label="切换主题">
+          <span class="theme-toggle__icon" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="btn btn--ghost btn--sm" id="leave-btn" hidden>退出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell main">
+    <section id="home-view" class="home" hidden>
+      <header class="cl-hero">
+        <div class="cl-hero__meta">
+          <span>TOOL 01 / CLIPBOARD SYNC</span>
+          <span>ROOM CODE · 4 DIGITS</span>
+        </div>
+        <h1 class="cl-hero__title">
+          <span class="cl-hero__text" data-split>ClipRelay</span>
+          <span class="cl-hero__spark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.55 6.7 5.3 11.45 12 12-6.7.55-11.45 5.3-12 12-.55-6.7-5.3-11.45-12-12C6.7 11.45 11.45 6.7 12 0Z"/></svg>
+          </span>
+        </h1>
+        <p class="cl-hero__sub">跨设备剪贴板 · 文本、图片、文件</p>
+      </header>
+
+      <div class="home-stack">
+        <div class="home-panel">
+          <p class="home-panel__en">START A ROOM</p>
+          <button type="button" class="btn btn--primary btn--xl" id="create-room-btn" data-magnetic="0.16">
+            <span>创建新房间</span>
+            <span class="btn__icon" id="create-btn-icon" aria-hidden="true"></span>
+          </button>
+          <div class="divider"><span>或输入房间码</span></div>
+          <form class="join-form" id="join-form" novalidate>
+            <input class="room-input" id="room-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="A2B9" aria-label="房间码" aria-describedby="join-error">
+            <button type="submit" class="btn btn--secondary btn--lg" id="join-btn">进入房间</button>
+          </form>
+          <p class="field-error" id="join-error" role="alert" hidden></p>
+        </div>
+
+        <section class="recent-panel" aria-labelledby="recent-title">
+          <div class="recent-panel__head">
+            <h2 class="recent-panel__title" id="recent-title">最近房间</h2>
+          </div>
+          <ul class="recent-list" id="recent-rooms" hidden></ul>
+          <p class="recent-empty" id="recent-empty">还没有进入过房间</p>
+        </section>
+      </div>
+    </section>
+
+    <section id="room-view" class="room" hidden>
+      <div class="room-loading" id="room-loading">
+        <span class="spinner spinner--lg" aria-hidden="true"></span>
+        <p>正在进入房间…</p>
+      </div>
+
+      <div class="room-content" id="room-content" hidden>
+        <section class="composer" id="composer" aria-label="发送内容">
+          <label class="sr-only" for="text-input">要发送的文本</label>
+          <textarea id="text-input" class="composer__input" rows="2" placeholder="粘贴或输入要发送的内容…" spellcheck="false"></textarea>
+          <div class="composer__bar">
+            <div class="composer__tools">
+              <button type="button" class="btn btn--ghost btn--sm" id="pick-file-btn">
+                <span class="btn__icon" id="pick-file-icon" aria-hidden="true"></span>
+                <span>上传文件或图片</span>
+              </button>
+              <span class="composer__hint">可粘贴截图，或把文件拖到这里</span>
+              <input type="file" id="file-input" multiple hidden>
+            </div>
+            <button type="button" class="btn btn--primary" id="send-text-btn">
+              <span>发送</span>
+              <span class="btn__icon" id="send-btn-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="upload-status" id="upload-status" hidden>
+            <div class="upload-status__row">
+              <span class="spinner spinner--sm" aria-hidden="true"></span>
+              <span class="upload-status__name" id="upload-name"></span>
+              <span class="upload-status__meta" id="upload-meta"></span>
+            </div>
+            <div class="upload-bar"><div class="upload-bar__fill" id="upload-bar-fill"></div></div>
+          </div>
+        </section>
+
+        <div class="room-layout" id="room-layout">
+          <section class="pinned-section" id="pinned-section" hidden>
+            <div class="list-head">
+              <h2 class="list-head__title"><span class="title-icon" id="pin-title-icon" aria-hidden="true"></span>置顶 <span class="count-pill" id="pinned-count"></span></h2>
+            </div>
+            <div class="items" id="pinned-items"></div>
+          </section>
+
+          <div class="room-main">
+            <div class="list-head">
+              <h2 class="list-head__title">同步内容 <span class="count-pill" id="item-count" hidden></span></h2>
+              <div class="list-head__actions">
+                <button type="button" class="btn btn--text-danger btn--sm" id="clear-all-btn" hidden>清空全部</button>
+                <button type="button" class="btn btn--text-danger btn--sm" id="delete-room-btn">删除房间</button>
+              </div>
+            </div>
+
+            <div class="items" id="items"></div>
+
+            <div class="empty" id="empty-state" hidden>
+              <div class="empty__art" aria-hidden="true">
+                <svg viewBox="0 0 140 84" width="140" height="84" fill="none">
+                  <rect x="8" y="18" width="46" height="48" rx="8" fill="#fff" stroke="#c7d0e0" stroke-width="2"/>
+                  <rect x="17" y="30" width="28" height="4" rx="2" fill="#d9e0ec"/>
+                  <rect x="17" y="40" width="20" height="4" rx="2" fill="#d9e0ec"/>
+                  <rect x="17" y="50" width="24" height="4" rx="2" fill="#d9e0ec"/>
+                  <rect x="86" y="18" width="46" height="48" rx="8" fill="#fff" stroke="#c7d0e0" stroke-width="2"/>
+                  <rect x="95" y="30" width="28" height="4" rx="2" fill="#d9e0ec"/>
+                  <rect x="95" y="40" width="20" height="4" rx="2" fill="#d9e0ec"/>
+                  <rect x="95" y="50" width="24" height="4" rx="2" fill="#d9e0ec"/>
+                  <path d="M60 36h20m0 0-5-5m5 5-5 5" stroke="#3552f0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M80 50H60m0 0 5-5m-5 5 5 5" stroke="#3552f0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3>这里还没有内容</h3>
+              <p>在另一台设备打开这个房间，或在上方发送第一条文本、图片或文件。</p>
+              <button type="button" class="btn btn--secondary btn--sm" id="empty-copy-btn">复制房间链接</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="room-footnote" id="room-limits"></p>
+      </div>
+    </section>
+
+    <section id="error-view" class="error" hidden>
+      <div class="error-card">
+        <div class="error-card__mark" id="error-icon" aria-hidden="true"></div>
+        <h1 id="error-title">房间不存在或已过期</h1>
+        <p id="error-message"></p>
+        <div class="error-card__actions">
+          <button type="button" class="btn btn--primary" id="error-home-btn">返回首页</button>
+          <button type="button" class="btn btn--secondary" id="error-retry-btn" hidden>重试</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cl-foot">
+    <div class="shell cl-foot__inner">
+      <span>CLIPRELAY — CROSS-DEVICE CLIPBOARD</span>
+      <span>未置顶内容保留 7 天，置顶内容长期保留</span>
+    </div>
+  </footer>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">需要启用 JavaScript 才能使用 ClipRelay。</p>
+  </noscript>
+
+  <script src="/motion.js"></script>
+  <script type="module" src="/cliprelay/app.js"></script>
+</body>
+</html>

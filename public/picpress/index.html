@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F2E7">
+  <meta name="description" content="PicPress · 图片压缩：在浏览器本地压缩、缩放图片。">
+  <title>PicPress · OmniKit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F6B000'/%3E%3Crect x='7.5' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23FFF9EC'/%3E%3Crect x='7.5' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3C/svg%3E">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/picpress/picpress.css">
+</head>
+<body class="picpress">
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar" id="top">
+    <div class="shell topbar__inner">
+      <nav class="crumbs" aria-label="位置">
+        <a class="brand" href="/" aria-label="返回 OmniKit 工具箱" title="返回工具箱">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="30" height="30">
+              <rect width="32" height="32" rx="9" fill="#F6B000"/>
+              <rect x="7.5" y="7.5" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+              <rect x="17" y="7.5" width="7.5" height="7.5" rx="2.2" fill="#FFF9EC"/>
+              <rect x="7.5" y="17" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+              <rect x="17" y="17" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+            </svg>
+          </span>
+          <span class="brand__name">OMNIKIT</span>
+        </a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <a class="tool-crumb" href="/picpress">PicPress</a>
+      </nav>
+      <div class="topbar__right">
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" title="主题：跟随系统（点击切换）" aria-label="切换主题">
+          <span class="theme-toggle__icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell pp-main">
+    <header class="pp-hero">
+      <div class="pp-hero__meta">
+        <span>TOOL 03 / IMAGE COMPRESS</span>
+        <span>LOCAL · NO UPLOAD</span>
+      </div>
+      <h1 class="pp-hero__title">
+        PicPress
+        <span class="pp-hero__spark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.55 6.7 5.3 11.45 12 12-6.7.55-11.45 5.3-12 12-.55-6.7-5.3-11.45-12-12C6.7 11.45 11.45 6.7 12 0Z"/></svg>
+        </span>
+      </h1>
+      <p class="pp-hero__sub">图片压缩 · 调质量、改尺寸、换格式，全部在浏览器本地完成，原图不会上传。</p>
+    </header>
+
+    <div class="pp-layout">
+      <aside class="pp-control">
+        <div class="pp-drop" id="pp-drop" role="button" tabindex="0" aria-label="选择或拖入图片">
+          <span class="pp-drop__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+          </span>
+          <span class="pp-drop__title">拖入图片</span>
+          <span class="pp-drop__hint">或点击选择 · 支持 JPG / PNG / WebP，可多选</span>
+          <span class="pp-drop__btn">选择图片</span>
+          <input type="file" id="pp-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        </div>
+
+        <div class="pp-settings">
+          <div class="pp-field">
+            <span class="pp-field__label" id="pp-format-label">输出格式</span>
+            <div class="pp-select" id="pp-format" data-value="auto">
+              <button type="button" class="pp-select__button" id="pp-format-button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="pp-format-label pp-format-value">
+                <span class="pp-select__value" id="pp-format-value">保持原格式</span>
+                <span class="pp-select__chevron" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+              </button>
+              <ul class="pp-select__menu" id="pp-format-menu" role="listbox" aria-labelledby="pp-format-label" hidden>
+                <li class="pp-select__option is-selected" role="option" data-value="auto" aria-selected="true" tabindex="-1">
+                  <span>保持原格式</span>
+                  <svg class="pp-select__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                </li>
+                <li class="pp-select__option" role="option" data-value="image/webp" aria-selected="false" tabindex="-1">
+                  <span>WebP（通常更小）</span>
+                  <svg class="pp-select__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                </li>
+                <li class="pp-select__option" role="option" data-value="image/jpeg" aria-selected="false" tabindex="-1">
+                  <span>JPEG</span>
+                  <svg class="pp-select__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                </li>
+                <li class="pp-select__option" role="option" data-value="image/png" aria-selected="false" tabindex="-1">
+                  <span>PNG（无损）</span>
+                  <svg class="pp-select__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <label class="pp-field" for="pp-quality">
+            <span class="pp-field__label">质量 <output id="pp-quality-val">80</output></span>
+            <input class="pp-range" id="pp-quality" type="range" min="30" max="100" step="1" value="80">
+          </label>
+          <label class="pp-field" for="pp-max">
+            <span class="pp-field__label">最大边长（px）</span>
+            <input class="pp-input" id="pp-max" type="number" min="16" max="20000" step="1" inputmode="numeric" placeholder="不限制">
+          </label>
+          <p class="pp-note" id="pp-note">质量越高越清晰，文件也越大；WebP 通常压缩率更高。</p>
+        </div>
+
+        <div class="pp-summary" id="pp-summary" hidden>
+          <div class="pp-summary__row">
+            <span class="pp-summary__k">共 <b id="pp-count">0</b> 张</span>
+            <span class="pp-summary__saved" id="pp-saved">—</span>
+          </div>
+          <div class="pp-summary__sizes">
+            <span>原图 <b id="pp-total-before">0 KB</b></span>
+            <span class="pp-summary__arrow" aria-hidden="true">→</span>
+            <span>压缩后 <b id="pp-total-after">0 KB</b></span>
+          </div>
+          <div class="pp-summary__actions">
+            <button type="button" class="pp-btn pp-btn--orange" id="pp-download-all">下载全部</button>
+            <button type="button" class="pp-btn pp-btn--ghost" id="pp-clear">清空</button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="pp-results" aria-label="压缩结果" aria-live="polite">
+        <div class="pp-empty" id="pp-empty">
+          <div class="pp-empty__art" aria-hidden="true">
+            <svg viewBox="0 0 180 130" width="180" height="130" fill="none">
+              <rect x="24" y="26" width="96" height="76" rx="12" fill="#FFF9EC" stroke="#141414" stroke-width="2.5"/>
+              <rect x="36" y="38" width="72" height="52" rx="7" fill="#F46F2C" stroke="#141414" stroke-width="2.5"/>
+              <circle cx="55" cy="55" r="6" fill="#FFF9EC" stroke="#141414" stroke-width="2"/>
+              <path d="m41 82 20-19 14 13 10-8 16 14" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="104" y="48" width="54" height="44" rx="10" fill="#141414"/>
+              <path d="M131 60v18m0 0-7-7m7 7 7-7" stroke="#FFF9EC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M140 95c6 12 20 12 26 0" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2>还没有图片</h2>
+          <p>把图片拖到左边，或点击选择图片，压缩结果会出现在这里。</p>
+        </div>
+        <ul class="pp-list" id="pp-list" hidden></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pp-foot">
+    <div class="shell pp-foot__inner">
+      <span>PICPRESS — LOCAL IMAGE COMPRESSOR</span>
+      <span>图片只在你的浏览器里处理，不会上传到服务器</span>
+    </div>
+  </footer>
+
+  <div class="pp-toast" id="pp-toast" role="status" aria-live="polite"></div>
+
+  <script src="/picpress/picpress.js"></script>
+</body>
+</html>

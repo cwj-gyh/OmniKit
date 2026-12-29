@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F2E7">
+  <meta name="description" content="DevKit · 开发者小工具集：JSON、文本对比、编解码、哈希、时间戳、正则、文本统计。">
+  <title>DevKit · OmniKit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F6B000'/%3E%3Crect x='7.5' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23FFF9EC'/%3E%3Crect x='7.5' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3C/svg%3E">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/devkit/devkit.css">
+</head>
+<body class="devkit">
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar" id="top">
+    <div class="shell topbar__inner">
+      <nav class="crumbs" aria-label="位置">
+        <a class="brand" href="/" aria-label="返回 OmniKit 工具箱" title="返回工具箱">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="30" height="30">
+              <rect width="32" height="32" rx="9" fill="#F6B000"/>
+              <rect x="7.5" y="7.5" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+              <rect x="17" y="7.5" width="7.5" height="7.5" rx="2.2" fill="#FFF9EC"/>
+              <rect x="7.5" y="17" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+              <rect x="17" y="17" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+            </svg>
+          </span>
+          <span class="brand__name">OMNIKIT</span>
+        </a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <a class="tool-crumb" href="/devkit">DevKit</a>
+      </nav>
+      <div class="topbar__right">
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" title="主题：跟随系统（点击切换）" aria-label="切换主题">
+          <span class="theme-toggle__icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell dk-main">
+    <header class="dk-hero">
+      <div class="dk-hero__meta">
+        <span>TOOL 02 / DEVELOPER KIT</span>
+        <span>LOCAL · NO UPLOAD</span>
+      </div>
+      <h1 class="dk-hero__title">
+        DevKit
+        <span class="dk-hero__spark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.55 6.7 5.3 11.45 12 12-6.7.55-11.45 5.3-12 12-.55-6.7-5.3-11.45-12-12C6.7 11.45 11.45 6.7 12 0Z"/></svg>
+        </span>
+      </h1>
+      <p class="dk-hero__sub">开发者小工具集 · 8 个小工具，全部在浏览器本地计算，数据不上传。</p>
+    </header>
+
+    <div class="dk-layout">
+      <aside class="dk-nav" aria-label="小工具列表">
+        <button type="button" class="dk-nav__item is-active" data-tool="json" aria-current="true">
+          <span class="dk-nav__num">01</span><span class="dk-nav__en">JSON</span><span class="dk-nav__cn">格式化</span>
+        </button>
+        <button type="button" class="dk-nav__item" data-tool="diff">
+          <span class="dk-nav__num">02</span><span class="dk-nav__en">DIFF</span><span class="dk-nav__cn">文本对比</span>
+        </button>
+        <button type="button" class="dk-nav__item" data-tool="base64">
+          <span class="dk-nav__num">03</span><span class="dk-nav__en">BASE64</span><span class="dk-nav__cn">编解码</span>
+        </button>
+        <button type="button" class="dk-nav__item" data-tool="url">
+          <span class="dk-nav__num">04</span><span class="dk-nav__en">URL</span><span class="dk-nav__cn">编解码</span>
+        </button>
+        <button type="button" class="dk-nav__item" data-tool="hash">
+          <span class="dk-nav__num">05</span><span class="dk-nav__en">HASH</span><span class="dk-nav__cn">哈希 / 密码 / UUID</span>
+        </button>
+        <button type="button" class="dk-nav__item" data-tool="time">
+          <span class="dk-nav__num">06</span><span class="dk-nav__en">TIME</span><span class="dk-nav__cn">时间戳</span>
+        </button>
+        <button type="button" class="dk-nav__item" data-tool="regex">
+          <span class="dk-nav__num">07</span><span class="dk-nav__en">REGEX</span><span class="dk-nav__cn">正则测试</span>
+        </button>
+        <button type="button" class="dk-nav__item" data-tool="stats">
+          <span class="dk-nav__num">08</span><span class="dk-nav__en">STATS</span><span class="dk-nav__cn">文本统计</span>
+        </button>
+      </aside>
+
+      <div class="dk-panels">
+        <!-- 01 JSON -->
+        <section class="dk-panel" data-panel="json">
+          <header class="dk-panel__head">
+            <div>
+              <p class="dk-panel__en">01 / JSON FORMAT</p>
+              <h2 class="dk-panel__title">JSON 格式化</h2>
+            </div>
+            <div class="dk-actions">
+              <button type="button" class="dk-btn dk-btn--green" id="json-format">格式化</button>
+              <button type="button" class="dk-btn" id="json-minify">压缩</button>
+              <button type="button" class="dk-btn" id="json-copy">复制结果</button>
+              <button type="button" class="dk-btn dk-btn--ghost" id="json-clear">清空</button>
+            </div>
+          </header>
+          <label class="dk-label" for="json-input">输入 JSON</label>
+          <textarea class="dk-code" id="json-input" rows="9" spellcheck="false" placeholder='{"tool":"DevKit","local":true}'></textarea>
+          <div class="dk-row">
+            <span class="dk-hint" id="json-hint">粘贴 JSON 后点「格式化」，或按 ⌘/Ctrl + Enter</span>
+          </div>
+          <label class="dk-label" for="json-output">结果</label>
+          <pre class="dk-code dk-code--out" id="json-output" tabindex="0"></pre>
+        </section>
+
+        <!-- 02 DIFF -->
+        <section class="dk-panel" data-panel="diff" hidden>
+          <header class="dk-panel__head">
+            <div>
+              <p class="dk-panel__en">02 / TEXT DIFF</p>
+              <h2 class="dk-panel__title">文本对比</h2>
+            </div>
+            <div class="dk-actions">
+              <button type="button" class="dk-btn dk-btn--green" id="diff-run">对比</button>
+              <button type="button" class="dk-btn" id="diff-swap">交换</button>
+              <button type="button" class="dk-btn dk-btn--ghost" id="diff-clear">清空</button>
+            </div>
+          </header>
+          <div class="dk-grid2">
+            <div>
+              <label class="dk-label" for="diff-left">原文本</label>
+              <textarea class="dk-code dk-code--sm" id="diff-left" rows="7" spellcheck="false" placeholder="旧版本…"></textarea>
+            </div>
+            <div>
+              <label class="dk-label" for="diff-right">新文本</label>
+              <textarea class="dk-code dk-code--sm" id="diff-right" rows="7" spellcheck="false" placeholder="新版本…"></textarea>
+            </div>
+          </div>
+          <div class="dk-row">
+            <span class="dk-hint" id="diff-hint">按行对比，每边最多 2000 行</span>
+          </div>
+          <div class="dk-diff" id="diff-output" hidden></div>
+        </section>
+
+        <!-- 03 Base64 -->
+        <section class="dk-panel" data-panel="base64" hidden>
+          <header class="dk-panel__head">
+            <div>
+              <p class="dk-panel__en">03 / BASE64</p>
+              <h2 class="dk-panel__title">Base64 编解码</h2>
+            </div>
+            <div class="dk-actions">
+              <button type="button" class="dk-btn dk-btn--green" id="b64-encode">编码</button>
+              <button type="button" class="dk-btn" id="b64-decode">解码</button>
+              <button type="button" class="dk-btn" id="b64-copy">复制结果</button>
+              <button type="button" class="dk-btn dk-btn--ghost" id="b64-clear">清空</button>
+            </div>
+          </header>
+          <label class="dk-label" for="b64-input">输入文本或 Base64</label>
+          <textarea class="dk-code dk-code--sm" id="b64-input" rows="7" spellcheck="false" placeholder="任意文本，或要解码的 Base64…"></textarea>
+          <div class="dk-row">
+            <span class="dk-hint" id="b64-hint">支持中文等 UTF-8 文本；解码时兼容 URL-safe 变体</span>
+          </div>
+          <label class="dk-label" for="b64-output">结果</label>
+          <pre class="dk-code dk-code--out dk-code--short" id="b64-output" tabindex="0"></pre>
+        </section>
+
+        <!-- 04 URL -->
+        <section class="dk-panel" data-panel="url" hidden>
+          <header class="dk-panel__head">
+            <div>
+              <p class="dk-panel__en">04 / URL ENCODE</p>
+              <h2 class="dk-panel__title">URL 编解码</h2>
+            </div>
+            <div class="dk-actions">
+              <button type="button" class="dk-btn dk-btn--green" id="url-encode">编码</button>
+              <button type="button" class="dk-btn" id="url-decode">解码</button>
+              <button type="button" class="dk-btn" id="url-copy">复制结果</button>
+              <button type="button" class="dk-btn dk-btn--ghost" id="url-clear">清空</button>
+            </div>
+          </header>
+          <label class="dk-label" for="url-input">输入</label>
+          <textarea class="dk-code dk-code--sm" id="url-input" rows="7" spellcheck="false" placeholder="要编码的文本，或含 %XX 的字符串…"></textarea>
+          <div class="dk-row">
+            <span class="dk-hint" id="url-hint">使用 encodeURIComponent / decodeURIComponent</span>
+          </div>
+          <label class="dk-label" for="url-output">结果</label>
+          <pre class="dk-code dk-code--out dk-code--short" id="url-output" tabindex="0"></pre>
+        </section>
+
+        <!-- 05 HASH / PASSWORD / UUID -->
+        <section class="dk-panel" data-panel="hash" hidden>
+          <header class="dk-panel__head">
+            <div>
+              <p class="dk-panel__en">05 / HASH · PASSWORD · UUID</p>
+              <h2 class="dk-panel__title">哈希 / 密码 / UUID</h2>
+            </div>
+          </header>
+          <label class="dk-label" for="hash-input">文本 → 哈希（实时计算）</label>
+          <textarea class="dk-code dk-code--sm" id="hash-input" rows="4" spellcheck="false" placeholder="输入要计算哈希的文本…"></textarea>
+          <div class="dk-kv-list">
+            <div class="dk-kv">
+              <span class="dk-kv__k">MD5</span><span class="dk-kv__v" id="hash-md5">—</span>
+              <button type="button" class="dk-mini" data-copy="#hash-md5">复制</button>
+            </div>
+            <div class="dk-kv">
+              <span class="dk-kv__k">SHA-1</span><span class="dk-kv__v" id="hash-sha1">—</span>
+              <button type="button" class="dk-mini" data-copy="#hash-sha1">复制</button>
+            </div>
+            <div class="dk-kv">
+              <span class="dk-kv__k">SHA-256</span><span class="dk-kv__v" id="hash-sha256">—</span>
+              <button type="button" class="dk-mini" data-copy="#hash-sha256">复制</button>
+            </div>
+          </div>
+
+          <div class="dk-divider"></div>
+          <h3 class="dk-subtitle">随机密码</h3>
+          <div class="dk-opts">
+            <label class="dk-range">长度
+              <input type="range" id="pwd-length" min="8" max="64" value="20">
+              <output id="pwd-length-val">20</output>
+            </label>
+            <label class="dk-check"><input type="checkbox" id="pwd-upper" checked>大写字母</label>
+            <label class="dk-check"><input type="checkbox" id="pwd-digits" checked>数字</label>
+            <label class="dk-check"><input type="checkbox" id="pwd-symbols" checked>符号</label>
+            <button type="button" class="dk-btn dk-btn--green" id="pwd-gen">重新生成</button>
+          </div>
+          <div class="dk-kv dk-kv--strong">
+            <span class="dk-kv__v" id="pwd-output">—</span>
+            <button type="button" class="dk-mini" data-copy="#pwd-output">复制</button>
+          </div>
+
+          <div class="dk-divider"></div>
+          <h3 class="dk-subtitle">UUID v4</h3>
+          <div class="dk-row">
+            <button type="button" class="dk-btn dk-btn--green" id="uuid-gen">生成 UUID</button>
+            <div class="dk-kv dk-kv--grow">
+              <span class="dk-kv__v" id="uuid-output">—</span>
+              <button type="button" class="dk-mini" data-copy="#uuid-output">复制</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 06 TIME -->
+        <section class="dk-panel" data-panel="time" hidden>
+          <header class="dk-panel__head">
+            <div>
+              <p class="dk-panel__en">06 / TIMESTAMP</p>
+              <h2 class="dk-panel__title">时间戳转换</h2>
+            </div>
+          </header>
+          <div class="dk-kv-list">
+            <div class="dk-kv">
+              <span class="dk-kv__k">当前秒</span><span class="dk-kv__v" id="time-now-s">—</span>
+              <button type="button" class="dk-mini" data-copy="#time-now-s">复制</button>
+            </div>
+            <div class="dk-kv">
+              <span class="dk-kv__k">当前毫秒</span><span class="dk-kv__v" id="time-now-ms">—</span>
+              <button type="button" class="dk-mini" data-copy="#time-now-ms">复制</button>
+            </div>
+          </div>
+          <div class="dk-grid2 dk-grid2--gap">
+            <div>
+              <label class="dk-label" for="time-ts-input">时间戳 → 日期（秒或毫秒，自动识别）</label>
+              <input class="dk-input" id="time-ts-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="1700000000 或 1700000000000">
+              <div class="dk-kv-list dk-kv-list--tight">
+                <div class="dk-kv"><span class="dk-kv__k">本地</span><span class="dk-kv__v" id="time-local">—</span></div>
+                <div class="dk-kv"><span class="dk-kv__k">UTC</span><span class="dk-kv__v" id="time-utc">—</span></div>
+                <div class="dk-kv">
+                  <span class="dk-kv__k">ISO</span><span class="dk-kv__v" id="time-iso">—</span>
+                  <button type="button" class="dk-mini" data-copy="#time-iso">复制</button>
+                </div>
+                <div class="dk-kv"><span class="dk-kv__k">相对</span><span class="dk-kv__v" id="time-rel">—</span></div>
+              </div>
+            </div>
+            <div>
+              <label class="dk-label" for="time-date-input">日期 → 时间戳（本地时间）</label>
+              <input class="dk-input" id="time-date-input" type="datetime-local" step="1">
+              <div class="dk-kv-list dk-kv-list--tight">
+                <div class="dk-kv">
+                  <span class="dk-kv__k">秒</span><span class="dk-kv__v" id="time-out-s">—</span>
+                  <button type="button" class="dk-mini" data-copy="#time-out-s">复制</button>
+                </div>
+                <div class="dk-kv">
+                  <span class="dk-kv__k">毫秒</span><span class="dk-kv__v" id="time-out-ms">—</span>
+                  <button type="button" class="dk-mini" data-copy="#time-out-ms">复制</button>
+                </div>
+                <div class="dk-kv"><span class="dk-kv__k">本地</span><span class="dk-kv__v" id="time-out-local">—</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 07 REGEX -->
+        <section class="dk-panel" data-panel="regex" hidden>
+          <header class="dk-panel__head">
+            <div>
+              <p class="dk-panel__en">07 / REGEX</p>
+              <h2 class="dk-panel__title">正则测试</h2>
+            </div>
+            <div class="dk-actions">
+              <button type="button" class="dk-btn dk-btn--ghost" id="regex-clear">清空</button>
+            </div>
+          </header>
+          <label class="dk-label" for="regex-pattern">正则表达式</label>
+          <div class="dk-regex-bar">
+            <span class="dk-regex-slash" aria-hidden="true">/</span>
+            <input class="dk-input dk-regex-pattern" id="regex-pattern" type="text" spellcheck="false" autocomplete="off" placeholder="(\w+)@(\w+)\.com">
+            <span class="dk-regex-slash" aria-hidden="true">/</span>
+            <span class="dk-regex-flags">
+              <label class="dk-check dk-check--flag" title="全局"><input type="checkbox" id="regex-flag-g" checked>g</label>
+              <label class="dk-check dk-check--flag" title="忽略大小写"><input type="checkbox" id="regex-flag-i">i</label>
+              <label class="dk-check dk-check--flag" title="多行"><input type="checkbox" id="regex-flag-m">m</label>
+            </span>
+          </div>
+          <label class="dk-label" for="regex-text">测试文本</label>
+          <textarea class="dk-code dk-code--sm" id="regex-text" rows="6" spellcheck="false" placeholder="粘贴要匹配的文本…"></textarea>
+          <div class="dk-row">
+            <span class="dk-hint" id="regex-hint">输入正则表达式后自动匹配</span>
+          </div>
+          <label class="dk-label">匹配高亮</label>
+          <div class="dk-regex-preview" id="regex-preview"></div>
+          <ul class="dk-matches" id="regex-matches"></ul>
+        </section>
+
+        <!-- 08 STATS -->
+        <section class="dk-panel" data-panel="stats" hidden>
+          <header class="dk-panel__head">
+            <div>
+              <p class="dk-panel__en">08 / TEXT STATS</p>
+              <h2 class="dk-panel__title">文本统计</h2>
+            </div>
+            <div class="dk-actions">
+              <button type="button" class="dk-btn dk-btn--ghost" id="stats-clear">清空</button>
+            </div>
+          </header>
+          <label class="dk-label" for="stats-input">输入文本（实时统计）</label>
+          <textarea class="dk-code" id="stats-input" rows="8" spellcheck="false" placeholder="粘贴或输入文本…"></textarea>
+          <div class="dk-stats">
+            <div class="dk-stat"><div class="dk-stat__v" id="stat-chars">0</div><div class="dk-stat__k">字符（含空格）</div></div>
+            <div class="dk-stat"><div class="dk-stat__v" id="stat-chars-ns">0</div><div class="dk-stat__k">字符（不含空白）</div></div>
+            <div class="dk-stat"><div class="dk-stat__v" id="stat-cjk">0</div><div class="dk-stat__k">中文字符</div></div>
+            <div class="dk-stat"><div class="dk-stat__v" id="stat-words">0</div><div class="dk-stat__k">英文单词</div></div>
+            <div class="dk-stat"><div class="dk-stat__v" id="stat-lines">0</div><div class="dk-stat__k">行数</div></div>
+            <div class="dk-stat"><div class="dk-stat__v" id="stat-bytes">0</div><div class="dk-stat__k">UTF-8 字节</div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="dk-foot">
+    <div class="shell dk-foot__inner">
+      <span>DEVKIT — LOCAL TOOLKIT</span>
+      <span>所有计算都在浏览器完成，不会上传任何内容</span>
+    </div>
+  </footer>
+
+  <div class="dk-toast" id="dk-toast" role="status" aria-live="polite"></div>
+
+  <script src="/devkit/hash.js"></script>
+  <script src="/devkit/devkit.js"></script>
+</body>
+</html>
