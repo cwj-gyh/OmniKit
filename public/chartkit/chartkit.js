@@ -1,6 +1,8 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const STORAGE_KEY = 'omnikit:chartkit:v1';
+  const IS_ZH = window.OmniI18n && window.OmniI18n.lang === 'zh';
+  const LOCALE = IS_ZH ? 'zh-CN' : 'en-US';
   const FONT = "system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif";
 
   const CHART_TYPES = [
@@ -32,24 +34,40 @@
     dark: { bg: '#141414', fg: '#f4eee1', muted: '#b7ae9c', grid: 'rgba(244,238,225,0.16)', axis: 'rgba(244,238,225,0.42)', soft: '#232326' },
   };
 
-  const DEFAULT_DATA = {
-    headers: ['月份', '访问量', '转化量'],
-    rows: [
-      ['1月', '120', '48'],
-      ['2月', '168', '62'],
-      ['3月', '145', '55'],
-      ['4月', '210', '88'],
-      ['5月', '260', '105'],
-      ['6月', '238', '96'],
-    ],
-  };
+  const SAMPLE_DATA = IS_ZH
+    ? {
+        headers: ['月份', '访问量', '转化量'],
+        rows: [
+          ['1月', '120', '48'],
+          ['2月', '168', '62'],
+          ['3月', '145', '55'],
+          ['4月', '210', '88'],
+          ['5月', '260', '105'],
+          ['6月', '238', '96'],
+        ],
+      }
+    : {
+        headers: ['Month', 'Visits', 'Conversions'],
+        rows: [
+          ['Jan', '120', '48'],
+          ['Feb', '168', '62'],
+          ['Mar', '145', '55'],
+          ['Apr', '210', '88'],
+          ['May', '260', '105'],
+          ['Jun', '238', '96'],
+        ],
+      };
+  const SAMPLE_TEXT = IS_ZH
+    ? { title: '月度数据概览', subtitle: '2026 上半年 · 示例数据', xLabel: '月份', yLabel: '数量' }
+    : { title: 'Monthly Overview', subtitle: 'H1 2026 · Sample data', xLabel: 'Month', yLabel: 'Count' };
+  const DEFAULT_DATA = SAMPLE_DATA;
 
   const DEFAULT_CONFIG = {
     type: 'bar',
-    title: '月度数据概览',
-    subtitle: '2026 上半年 · 示例数据',
-    xLabel: '月份',
-    yLabel: '数量',
+    title: SAMPLE_TEXT.title,
+    subtitle: SAMPLE_TEXT.subtitle,
+    xLabel: SAMPLE_TEXT.xLabel,
+    yLabel: SAMPLE_TEXT.yLabel,
     legend: true,
     legendPos: 'top',
     grid: true,
@@ -104,7 +122,7 @@
   function fmtNum(value) {
     const decimals = Math.max(0, Math.min(4, Number(config.decimals) || 0));
     if (!Number.isFinite(value)) return '—';
-    const text = value.toLocaleString('zh-CN', {
+    const text = value.toLocaleString(LOCALE, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     });
@@ -115,11 +133,19 @@
     if (!Number.isFinite(value)) return '';
     const abs = Math.abs(value);
     let text;
-    if (abs >= 100000000) text = `${Number((value / 100000000).toFixed(1))}亿`;
-    else if (abs >= 10000) text = `${Number((value / 10000).toFixed(1))}万`;
+    if (IS_ZH) {
+      if (abs >= 100000000) text = `${Number((value / 100000000).toFixed(1))}亿`;
+      else if (abs >= 10000) text = `${Number((value / 10000).toFixed(1))}万`;
+      else {
+        const decimals = Number.isInteger(value) ? 0 : 2;
+        text = value.toLocaleString(LOCALE, { maximumFractionDigits: decimals });
+      }
+    } else if (abs >= 1000000000) text = `${Number((value / 1000000000).toFixed(1))}B`;
+    else if (abs >= 1000000) text = `${Number((value / 1000000).toFixed(1))}M`;
+    else if (abs >= 1000) text = `${Number((value / 1000).toFixed(1))}K`;
     else {
       const decimals = Number.isInteger(value) ? 0 : 2;
-      text = value.toLocaleString('zh-CN', { maximumFractionDigits: decimals });
+      text = value.toLocaleString(LOCALE, { maximumFractionDigits: decimals });
     }
     return text;
   }
@@ -973,7 +999,7 @@
     box.innerHTML = Array.from({ length: count }, (_, i) => {
       const value = /^#[0-9a-fA-F]{6}$/.test(config.colors[i] || '') ? config.colors[i] : palette[i % palette.length];
       const label = truncate(seriesNames[i] || `系列 ${i + 1}`, 8);
-      return `<label class="ck-color" title="${esc(label)}"><input type="color" data-color-index="${i}" value="${esc(value)}" aria-label="${esc(label)} 颜色"><span>${esc(label)}</span></label>`;
+      return `<label class="ck-color" title="${esc(label)}"><input type="color" data-color-index="${i}" value="${esc(value)}" aria-label="${esc(label)} color"><span>${esc(label)}</span></label>`;
     }).join('');
   }
 

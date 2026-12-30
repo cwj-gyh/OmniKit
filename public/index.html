@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,7 @@
   <title>OmniKit · 个人工具箱</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F6B000'/%3E%3Crect x='7.5' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23FFF9EC'/%3E%3Crect x='7.5' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3C/svg%3E">
   <script src="/theme.js"></script>
+  <script src="/i18n.js"></script>
   <link rel="stylesheet" href="/shared.css">
   <link rel="stylesheet" href="/home.css">
 </head>
@@ -31,10 +32,7 @@
         <span class="brand__sub" aria-hidden="true">TOOLBOX</span>
       </a>
       <div class="topbar__right">
-        <a class="topbar__link" href="#tools">工具 <span aria-hidden="true">↓</span></a>
-        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" title="主题：跟随系统（点击切换）" aria-label="切换主题">
-          <span class="theme-toggle__icon" aria-hidden="true"></span>
-        </button>
+        <div class="site-menu-wrap" data-site-menu></div>
       </div>
     </div>
   </header>
@@ -468,7 +466,11 @@
         <span class="tb-footer__rule" aria-hidden="true"></span>
         <span>06 TOOLS · ONE TOOLBOX</span>
       </div>
-      <div class="tb-footer__big" aria-hidden="true">OMNIKIT</div>
+      <div class="tb-footer__stage">
+        <div class="tb-footer__logo" role="img" aria-label="OMNIKIT">
+          <svg class="tb-outro-svg" viewBox="0 0 1400 300" role="img" aria-label="OMNIKIT"><defs><mask id="tb-hole-0" maskUnits="userSpaceOnUse" x="-120" y="-120" width="440" height="540"><rect x="-120" y="-120" width="440" height="540" fill="#fff"/><circle cx="94" cy="150" r="43.2" fill="#000"/></mask><mask id="tb-hole-1" maskUnits="userSpaceOnUse" x="-120" y="-120" width="440" height="540"><rect x="-120" y="-120" width="440" height="540" fill="#fff"/><circle cx="31" cy="233" r="32.2" fill="#000"/><circle cx="181" cy="67" r="32.2" fill="#000"/></mask><mask id="tb-hole-2" maskUnits="userSpaceOnUse" x="-120" y="-120" width="440" height="540"><rect x="-120" y="-120" width="440" height="540" fill="#fff"/><circle cx="31" cy="67" r="32.2" fill="#000"/><circle cx="165" cy="233" r="32.2" fill="#000"/></mask><mask id="tb-hole-3" maskUnits="userSpaceOnUse" x="-120" y="-120" width="440" height="540"><rect x="-120" y="-120" width="440" height="540" fill="#fff"/><circle cx="31" cy="67" r="32.2" fill="#000"/></mask><mask id="tb-hole-4" maskUnits="userSpaceOnUse" x="-120" y="-120" width="440" height="540"><rect x="-120" y="-120" width="440" height="540" fill="#fff"/><circle cx="31" cy="233" r="32.2" fill="#000"/><circle cx="165" cy="67" r="32.2" fill="#000"/></mask><mask id="tb-hole-5" maskUnits="userSpaceOnUse" x="-120" y="-120" width="440" height="540"><rect x="-120" y="-120" width="440" height="540" fill="#fff"/><circle cx="31" cy="233" r="32.2" fill="#000"/></mask><mask id="tb-hole-6" maskUnits="userSpaceOnUse" x="-120" y="-120" width="440" height="540"><rect x="-120" y="-120" width="440" height="540" fill="#fff"/><circle cx="159" cy="67" r="32.2" fill="#000"/><circle cx="95" cy="233" r="32.2" fill="#000"/></mask></defs><g transform="translate(27.0,0)"><g class="tb-glyph" style="--i:0"><g mask="url(#tb-hole-0)"><rect x="0" y="36" width="188" height="228" rx="64" fill="currentColor"/></g></g></g><g transform="translate(255.0,0)"><g class="tb-glyph" style="--i:1"><g mask="url(#tb-hole-1)"><path d="M31 233 V67 L106 214 L181 67 V233" fill="none" stroke="currentColor" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><g transform="translate(507.0,0)"><g class="tb-glyph" style="--i:2"><g mask="url(#tb-hole-2)"><path d="M31 233 V67 L165 233 V67" fill="none" stroke="currentColor" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><g transform="translate(743.0,0)"><g class="tb-glyph" style="--i:3"><g mask="url(#tb-hole-3)"><rect x="0" y="36" width="62" height="228" rx="31" fill="currentColor"/></g></g></g><g transform="translate(845.0,0)"><g class="tb-glyph" style="--i:4"><g mask="url(#tb-hole-4)"><path d="M31 67 V233 M31 156 L165 67 M48 140 L165 233" fill="none" stroke="currentColor" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><g transform="translate(1081.0,0)"><g class="tb-glyph" style="--i:5"><g mask="url(#tb-hole-5)"><rect x="0" y="36" width="62" height="228" rx="31" fill="currentColor"/></g></g></g><g transform="translate(1183.0,0)"><g class="tb-glyph" style="--i:6"><g mask="url(#tb-hole-6)"><rect x="0" y="36" width="190" height="62" rx="31" fill="currentColor"/><rect x="64" y="67" width="62" height="197" rx="31" fill="currentColor"/></g></g></g><g aria-hidden="true"><g transform="translate(121.0,150)"><circle class="tb-svg-dot" r="42" fill="#FFD23F" style="--i:0"/></g><g transform="translate(286.0,233)"><circle class="tb-svg-dot" r="31" fill="#FF6A2A" style="--i:1"/></g><g transform="translate(436.0,67)"><circle class="tb-svg-dot" r="31" fill="#22B85C" style="--i:2"/></g><g transform="translate(538.0,67)"><circle class="tb-svg-dot" r="31" fill="#8767FF" style="--i:3"/></g><g transform="translate(672.0,233)"><circle class="tb-svg-dot" r="31" fill="#32C5D2" style="--i:4"/></g><g transform="translate(774.0,67)"><circle class="tb-svg-dot" r="31" fill="#FFD23F" style="--i:5"/></g><g transform="translate(876.0,233)"><circle class="tb-svg-dot" r="31" fill="#3B6CFF" style="--i:6"/></g><g transform="translate(1010.0,67)"><circle class="tb-svg-dot" r="31" fill="#F25FA8" style="--i:7"/></g><g transform="translate(1112.0,233)"><circle class="tb-svg-dot" r="31" fill="#FF6A2A" style="--i:8"/></g><g transform="translate(1342.0,67)"><circle class="tb-svg-dot" r="31" fill="#32C5D2" style="--i:9"/></g><g transform="translate(1278.0,233)"><circle class="tb-svg-dot" r="31" fill="#22B85C" style="--i:10"/></g></g></svg>
+        </div>
+      </div>
       <div class="tb-footer__row">
         <span class="tb-footer__meta">PERSONAL TOOLBOX — 个人工具箱</span>
         <a class="tb-footer__top" href="#top">回到顶部 <span aria-hidden="true">↑</span></a>
@@ -478,5 +480,6 @@
 
   <script src="/motion.js"></script>
   <script src="/home.js"></script>
+  <script src="/site-menu.js"></script>
 </body>
 </html>

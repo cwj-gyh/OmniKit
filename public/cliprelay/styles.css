@@ -1883,3 +1883,10 @@ html[data-theme="dark"] .toast {
     animation: none;
   }
 }
+
+@media (max-width: 600px) {
+  body.cliprelay .crumbs .crumb-sep,
+  body.cliprelay .crumbs .tool-crumb {
+    display: none;
+  }
+}

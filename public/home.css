@@ -1433,7 +1433,7 @@ html[data-theme="dark"] .tb-footer {
   flex: 1;
   flex-direction: column;
   justify-content: space-between;
-  gap: 28px;
+  gap: 18px;
   padding-top: 32px;
   padding-bottom: 20px;
 }
@@ -1456,13 +1456,81 @@ html[data-theme="dark"] .tb-footer {
   opacity: 0.45;
 }
 
-.tb-footer__big {
-  font-family: var(--tb-font-display);
-  font-size: clamp(64px, 15.4vw, 236px);
-  font-weight: 900;
-  line-height: 0.82;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
+.tb-footer__stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+  padding: clamp(8px, 1.8vh, 22px) 0;
+  overflow: hidden;
+}
+
+.tb-footer__logo {
+  width: 100%;
+}
+
+.tb-outro-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: inherit;
+}
+
+.tb-glyph {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+
+.tb-footer.is-ready .tb-glyph {
+  opacity: 0;
+  transform: translateY(78px) scale(0.8);
+}
+
+.tb-footer.is-ready.is-static .tb-glyph {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+.tb-footer.is-ready.is-playing .tb-glyph {
+  animation: tb-glyph-in 0.82s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation-delay: calc(40ms + var(--i) * 62ms);
+}
+
+@keyframes tb-glyph-in {
+  0% {
+    opacity: 0;
+    transform: translateY(82px) scale(0.78);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-9px) scale(1.045);
+  }
+  76% {
+    transform: translateY(3px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tb-footer.is-ready .tb-svg-dot {
+  opacity: 0;
+}
+
+.tb-footer.is-ready.is-static .tb-svg-dot {
+  opacity: 1;
+}
+
+.tb-svg-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
 }
 
 .tb-footer__row {
@@ -1855,7 +1923,7 @@ html[data-theme="dark"] .tb-footer__top:hover {
   }
 
   .tb-footer__inner {
-    gap: 20px;
+    gap: 14px;
     padding-top: 24px;
     padding-bottom: 18px;
   }
@@ -1866,8 +1934,8 @@ html[data-theme="dark"] .tb-footer__top:hover {
     letter-spacing: 0.14em;
   }
 
-  .tb-footer__big {
-    font-size: clamp(52px, 16.5vw, 86px);
+  .tb-footer__stage {
+    padding: 14px 0;
   }
 
   .tb-footer__row {

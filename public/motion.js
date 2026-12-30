@@ -1,5 +1,5 @@
 (function () {
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = (window.OmniMotion && window.OmniMotion.reduced()) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   function initSplitText() {

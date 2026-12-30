@@ -1,14 +1,7 @@
 (function () {
   const KEY = 'omnikit:theme';
+  const MOTION_KEY = 'omnikit:motion';
   const MODES = ['light', 'dark', 'system'];
-  const LABELS = { light: '浅色', dark: '深色', system: '跟随系统' };
-  const ICONS = {
-    light:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93 1.41 1.41"/></svg>',
-    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
-    system:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>',
-  };
   const root = document.documentElement;
   const media = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -21,35 +14,30 @@
     }
   }
 
+  function readMotion() {
+    try {
+      return localStorage.getItem(MOTION_KEY) === 'reduce' ? 'reduce' : 'full';
+    } catch {
+      return 'full';
+    }
+  }
+
   function resolve(mode) {
     if (mode === 'system') return media.matches ? 'dark' : 'light';
     return mode;
   }
 
   function updateControl(mode) {
-    const button = document.getElementById('theme-toggle');
-    if (!button) return;
-    const icon = button.querySelector('.theme-toggle__icon');
-    if (icon && icon.dataset.mode !== mode) {
-      icon.innerHTML = ICONS[mode];
-      icon.dataset.mode = mode;
-    }
-    button.title = `主题：${LABELS[mode]}（点击切换）`;
-    button.setAttribute('aria-label', `切换主题，当前：${LABELS[mode]}`);
-    button.dataset.mode = mode;
+    if (typeof window.OmniMenuSync === 'function') window.OmniMenuSync();
+    root.dataset.themeMode = mode;
   }
 
-  function apply(mode, animate) {
+  function apply(mode, silent = false) {
     root.dataset.theme = resolve(mode);
     root.dataset.themeMode = mode;
     updateControl(mode);
-    if (animate) {
-      const icon = document.querySelector('#theme-toggle .theme-toggle__icon');
-      if (icon) {
-        icon.classList.remove('is-pop');
-        void icon.offsetWidth;
-        icon.classList.add('is-pop');
-      }
+    if (!silent) {
+      window.dispatchEvent(new CustomEvent('omnikit:theme', { detail: { mode, theme: resolve(mode) } }));
     }
   }
 
@@ -57,21 +45,18 @@
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  function setMode(mode, animate = true) {
+  function setMode(mode) {
     if (!MODES.includes(mode)) return;
     try {
       localStorage.setItem(KEY, mode);
     } catch {
-      // localStorage 不可用时忽略
+      // ignore unavailable storage
     }
-    const commit = () => {
-      apply(mode, animate);
-      window.dispatchEvent(new CustomEvent('omnikit:theme', { detail: { mode, theme: resolve(mode) } }));
-    };
-    if (animate && typeof document.startViewTransition === 'function' && !prefersReducedMotion()) {
-      const button = document.getElementById('theme-toggle');
-      const rect = button
-        ? button.getBoundingClientRect()
+    const commit = () => apply(mode);
+    if (typeof document.startViewTransition === 'function' && !prefersReducedMotion() && root.dataset.motion !== 'reduce') {
+      const trigger = document.getElementById('site-menu-trigger');
+      const rect = trigger
+        ? trigger.getBoundingClientRect()
         : { left: window.innerWidth - 32, top: 28, width: 0, height: 0 };
       const x = rect.left + rect.width / 2;
       const y = rect.top + rect.height / 2;
@@ -95,17 +80,30 @@
     setMode(MODES[(index + 1) % MODES.length]);
   }
 
-  apply(readMode(), false);
+  function setMotion(mode) {
+    const value = mode === 'reduce' ? 'reduce' : 'full';
+    try {
+      localStorage.setItem(MOTION_KEY, value);
+    } catch {
+      // ignore unavailable storage
+    }
+    if (value === 'reduce') root.dataset.motion = 'reduce';
+    else delete root.dataset.motion;
+    window.dispatchEvent(new CustomEvent('omnikit:motion', { detail: { mode: value } }));
+  }
+
+  root.dataset.theme = resolve(readMode());
+  root.dataset.themeMode = readMode();
+  if (readMotion() === 'reduce') root.dataset.motion = 'reduce';
 
   media.addEventListener('change', () => {
-    if (readMode() === 'system') apply('system', false);
+    if (readMode() === 'system') apply('system', true);
   });
 
   document.addEventListener('DOMContentLoaded', () => {
-    apply(readMode(), false);
-    const button = document.getElementById('theme-toggle');
-    if (button) button.addEventListener('click', cycle);
+    apply(readMode(), true);
   });
 
-  window.OmniTheme = { get: readMode, set: setMode, cycle };
+  window.OmniTheme = { get: readMode, set: setMode, cycle, modes: MODES.slice() };
+  window.OmniMotion = { get: readMotion, set: setMotion, reduced: () => root.dataset.motion === 'reduce' || prefersReducedMotion() };
 })();
