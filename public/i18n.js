@@ -5,9 +5,9 @@
 
   function readLang() {
     try {
-      return localStorage.getItem(STORAGE_KEY) === 'zh' ? 'zh' : 'en';
+      return localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'zh';
     } catch {
-      return 'en';
+      return 'zh';
     }
   }
 
@@ -891,6 +891,12 @@
 
   function translateValue(raw) {
     if (typeof raw !== 'string' || !CJK.test(raw)) return null;
+    const trimmed = raw.trim();
+    if (Object.prototype.hasOwnProperty.call(MAP, trimmed)) {
+      const lead = raw.match(/^\s*/)[0];
+      const trail = raw.match(/\s*$/)[0];
+      return lead + MAP[trimmed] + trail;
+    }
     if (raw.includes('\n')) {
       let changed = false;
       const lines = raw.split('\n').map((line) => {
@@ -949,11 +955,35 @@
     '[data-site-menu]',
   ].join(',');
 
+  const ATTR_SKIP_SELECTOR = [
+    'script',
+    'style',
+    'noscript',
+    '[data-i18n-skip]',
+    '.item__text',
+    '.file-card__name',
+    '.item__image-frame',
+    '#preview-body',
+    '.card-note',
+    '.cmd-preview',
+    '#previewNote',
+    '#previewCode',
+    '.pp-item__name',
+    '.ck-svg-wrap',
+    '.ck-colors',
+    '.site-menu-wrap',
+    '[data-site-menu]',
+  ].join(',');
+
   const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
 
   function skipNode(node) {
     const parent = node.nodeType === 1 ? node : node.parentElement;
     return Boolean(parent && parent.closest && parent.closest(SKIP_SELECTOR));
+  }
+
+  function skipAttrNode(el) {
+    return Boolean(el && el.closest && el.closest(ATTR_SKIP_SELECTOR));
   }
 
   function translateTextNode(node) {
@@ -966,7 +996,7 @@
 
   function translateAttrs(el) {
     if (!el || el.nodeType !== 1) return;
-    if (skipNode(el)) return;
+    if (skipAttrNode(el)) return;
     for (let i = 0; i < ATTRS.length; i += 1) {
       const name = ATTRS[i];
       const value = el.getAttribute(name);

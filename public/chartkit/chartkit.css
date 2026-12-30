@@ -871,7 +871,11 @@ html[data-theme="dark"] .ck-select {
 
 /* ---------- 页脚 & toast ---------- */
 .ck-foot {
-  display: none;
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding: 16px 0 22px;
+  border-top: 2px solid var(--tb-ink);
 }
 
 .ck-foot__inner {
