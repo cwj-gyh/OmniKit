@@ -1119,19 +1119,8 @@ html[data-theme="dark"] .recent-row:hover {
   mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
 }
 
-.item__toggle {
-  margin-top: 6px;
-  padding: 2px 0;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: var(--cl-accent-text);
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.item__toggle:hover {
-  text-decoration: underline;
+.item--text.has-preview .item__main {
+  padding-right: 100px;
 }
 
 .item__image-frame {
@@ -1431,6 +1420,150 @@ html[data-theme="dark"] .empty {
   text-transform: uppercase;
 }
 
+/* ---------- 预览弹层 ---------- */
+body.modal-open {
+  overflow: hidden;
+}
+
+.preview-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tb-ink);
+}
+
+.preview-dialog::backdrop {
+  background: rgba(20, 20, 20, 0.58);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.preview-sheet {
+  width: min(680px, calc(100vw - 28px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 22px 22px 20px;
+  border: 2px solid var(--tb-ink);
+  border-radius: 24px;
+  background: var(--tb-paper-2);
+  color: var(--tb-ink);
+  box-shadow: 9px 9px 0 var(--tb-hard-color);
+  animation: rise 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.preview-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.preview-kicker {
+  margin: 0 0 5px;
+  color: var(--cl-accent-text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.preview-title {
+  margin: 0;
+  color: var(--tb-ink);
+  font-family: var(--tb-font-display);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.preview-close {
+  flex: none;
+}
+
+.preview-meta {
+  margin: 0 0 10px;
+  color: var(--tb-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.preview-body {
+  margin: 0 0 16px;
+  min-height: 120px;
+  max-height: 54vh;
+  overflow: auto;
+  padding: 14px 15px;
+  border: 1.5px solid var(--tb-ink);
+  border-radius: 14px;
+  background: #141414;
+  color: #fff9ec;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.preview-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- 撤销条 ---------- */
+.undo-bar {
+  position: fixed;
+  bottom: 82px;
+  left: 50%;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 10px 8px 16px;
+  border: 2px solid var(--tb-ink);
+  border-radius: 999px;
+  background: var(--tb-paper-2);
+  color: var(--tb-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 4px 4px 0 var(--tb-hard-color);
+  transform: translateX(-50%);
+  animation: rise 0.2s ease both;
+}
+
+.undo-btn {
+  padding: 6px 12px;
+  border: 1.5px solid #141414;
+  border-radius: 999px;
+  background: var(--tb-blue);
+  color: #fff9ec;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.undo-btn:hover:not(:disabled) {
+  background: #fff9ec;
+  color: #141414;
+}
+
+.undo-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 /* ---------- Toast ---------- */
 .toasts {
   position: fixed;
@@ -1445,6 +1578,10 @@ html[data-theme="dark"] .empty {
   max-width: calc(100vw - 32px);
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+.cliprelay.has-undo .toasts {
+  bottom: 136px;
 }
 
 .toast {
@@ -1691,9 +1828,29 @@ html[data-theme="dark"] .toast {
     padding-right: 64px;
   }
 
+  .item--text.has-preview .item__main,
   .item--image .item__main,
   .item--file .item__main {
     padding-right: 96px;
+  }
+
+  .preview-sheet {
+    padding: 18px 16px 16px;
+    border-radius: 20px;
+    box-shadow: 6px 6px 0 var(--tb-hard-color);
+  }
+
+  .preview-title {
+    font-size: 21px;
+  }
+
+  .undo-bar {
+    bottom: 76px;
+    font-size: 12.5px;
+  }
+
+  .cliprelay.has-undo .toasts {
+    bottom: 128px;
   }
 
   .error-card {

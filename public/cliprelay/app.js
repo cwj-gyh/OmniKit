@@ -14,6 +14,7 @@ const ICONS = {
   close: svgIcon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
   send: svgIcon('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'),
   alert: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>'),
+  eye: svgIcon('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'),
 };
 
 const $ = (id) => document.getElementById(id);
@@ -69,6 +70,15 @@ const els = {
   errorMessage: $('error-message'),
   errorHomeBtn: $('error-home-btn'),
   errorRetryBtn: $('error-retry-btn'),
+  previewDialog: $('preview-dialog'),
+  previewClose: $('preview-close'),
+  previewCloseBtn: $('preview-close-btn'),
+  previewCopyBtn: $('preview-copy-btn'),
+  previewMeta: $('preview-meta'),
+  previewBody: $('preview-body'),
+  undoBar: $('undo-bar'),
+  undoText: $('undo-text'),
+  undoBtn: $('undo-btn'),
   toasts: $('toasts'),
 };
 
@@ -310,6 +320,18 @@ function buildItemTools(item) {
   pinBtn.innerHTML = ICONS.pin;
   tools.appendChild(pinBtn);
 
+  if (item.type === 'text') {
+    const previewBtn = document.createElement('button');
+    previewBtn.type = 'button';
+    previewBtn.className = 'tool-btn preview-btn';
+    previewBtn.dataset.action = 'preview';
+    previewBtn.title = '预览完整内容';
+    previewBtn.setAttribute('aria-label', '预览完整内容');
+    previewBtn.hidden = true;
+    previewBtn.innerHTML = ICONS.eye;
+    tools.appendChild(previewBtn);
+  }
+
   if (item.type === 'image' || item.type === 'file') {
     const download = document.createElement('a');
     download.className = 'tool-btn';
@@ -340,20 +362,8 @@ function buildItemElement(item) {
   const main = makeEl('div', 'item__main');
 
   if (item.type === 'text') {
-    const expanded = state.expanded.has(item.id);
-    const pre = makeEl('pre', 'item__text', item.content);
-    if (!expanded) pre.classList.add('is-collapsed');
+    const pre = makeEl('pre', 'item__text is-collapsed', item.content);
     main.appendChild(pre);
-
-    const toggle = makeEl('button', 'item__toggle', expanded ? '收起' : '展开全部');
-    toggle.type = 'button';
-    toggle.hidden = !expanded;
-    toggle.addEventListener('click', () => {
-      if (state.expanded.has(item.id)) state.expanded.delete(item.id);
-      else state.expanded.add(item.id);
-      renderItems();
-    });
-    main.appendChild(toggle);
   } else if (item.type === 'image') {
     const frame = makeEl('div', 'item__image-frame');
     const img = document.createElement('img');
@@ -401,16 +411,15 @@ function buildItemElement(item) {
 
 function applyTextClamping() {
   for (const container of [els.pinnedItems, els.items]) {
-    for (const pre of container.querySelectorAll('.item__text.is-collapsed')) {
+    for (const pre of container.querySelectorAll('.item__text')) {
       const article = pre.closest('.item');
-      const toggle = article ? article.querySelector('.item__toggle') : null;
-      if (!toggle) continue;
-      if (pre.scrollHeight > pre.clientHeight + 2) {
-        toggle.hidden = false;
-      } else {
-        pre.classList.remove('is-collapsed');
-        toggle.remove();
-      }
+      if (!article) continue;
+      const previewBtn = article.querySelector('.preview-btn');
+      pre.classList.add('is-collapsed');
+      const needsPreview = pre.scrollHeight > pre.clientHeight + 2;
+      article.classList.toggle('has-preview', needsPreview);
+      if (previewBtn) previewBtn.hidden = !needsPreview;
+      if (!needsPreview) pre.classList.remove('is-collapsed');
     }
   }
 }
@@ -635,6 +644,11 @@ function handleWsMessage(message, roomId) {
     upsertItem(message.item);
   } else if (message.type === 'item-deleted' && message.id) {
     removeLocalItem(message.id);
+  } else if (message.type === 'item-restored' && message.item) {
+    upsertItem(message.item);
+  } else if (message.type === 'items-restored' && Array.isArray(message.items)) {
+    state.items = new Map(message.items.map((item) => [item.id, item]));
+    renderItems();
   } else if (message.type === 'item-pinned' && message.id) {
     applyPinned({ id: message.id, pinnedAt: message.pinnedAt });
   } else if (message.type === 'room-cleared') {
@@ -833,8 +847,11 @@ async function handleCardCopy(item, article) {
 
 async function handleDeleteItem(item, trigger) {
   const roomId = state.roomId;
-  if (!roomId || trigger.disabled) return;
-  trigger.disabled = true;
+  if (!roomId) return;
+  if (trigger && trigger.disabled) return;
+  if (trigger) trigger.disabled = true;
+  const snapshot = { ...item };
+  removeLocalItem(item.id);
   const url = `/api/rooms/${encodeURIComponent(roomId)}/items/${encodeURIComponent(item.id)}`;
   try {
     const res = await fetch(url, { method: 'DELETE' });
@@ -843,19 +860,19 @@ async function handleDeleteItem(item, trigger) {
       const data = await res.json().catch(() => null);
       if (data && data.error && data.error.code === 'ROOM_NOT_FOUND') {
         showRoomError(ROOM_GONE);
-        return;
       }
-      removeLocalItem(item.id);
       return;
     }
+    const data = await res.json().catch(() => null);
     if (!res.ok) {
-      const data = await res.json().catch(() => null);
       throw new Error((data && data.error && data.error.message) || '删除失败，请重试');
     }
-    removeLocalItem(item.id);
+    if (data && data.undoToken) {
+      showUndo('已删除 1 条内容', { token: data.undoToken });
+    }
   } catch (err) {
     if (state.roomId === roomId) {
-      trigger.disabled = false;
+      upsertItem(snapshot);
       toast(err instanceof TypeError ? '无法连接服务器，请检查网络后重试' : err.message || '删除失败，请重试', 'error');
     }
   }
@@ -926,6 +943,7 @@ function handleItemsClick(event) {
     const action = trigger.dataset.action;
     if (action === 'delete') handleDeleteItem(item, trigger);
     else if (action === 'pin') handlePinItem(item, trigger);
+    else if (action === 'preview') openPreview(item, trigger);
     return;
   }
   if (event.target.closest('a, button')) return;
@@ -1003,20 +1021,109 @@ function handleThemeChange(event) {
   if (names[mode]) toast(`主题已切换：${names[mode]}`);
 }
 
+let previewItemId = null;
+let previewReturnFocus = null;
+
+function openPreview(item, trigger) {
+  previewItemId = item.id;
+  previewReturnFocus = trigger instanceof HTMLElement ? trigger : document.activeElement;
+  const lines = item.content.replace(/\r\n?/g, '\n').split('\n').length;
+  els.previewMeta.textContent = `${countChars(item.content)} 字符 · ${lines} 行`;
+  els.previewBody.textContent = item.content;
+  els.previewDialog.showModal();
+  document.body.classList.add('modal-open');
+  els.previewCopyBtn.focus({ preventScroll: true });
+}
+
+function closePreview() {
+  if (els.previewDialog && els.previewDialog.open) els.previewDialog.close();
+}
+
+const undoState = {
+  token: null,
+  local: null,
+  timer: null,
+};
+
+function clearUndo() {
+  window.clearTimeout(undoState.timer);
+  undoState.timer = null;
+  undoState.token = null;
+  undoState.local = null;
+  els.undoBar.hidden = true;
+  els.undoBtn.disabled = false;
+  document.body.classList.remove('has-undo');
+}
+
+function showUndo(message, { token = null, onUndo = null } = {}) {
+  window.clearTimeout(undoState.timer);
+  undoState.token = token;
+  undoState.local = onUndo;
+  els.undoText.textContent = message;
+  els.undoBar.hidden = false;
+  els.undoBtn.disabled = false;
+  document.body.classList.add('has-undo');
+  undoState.timer = window.setTimeout(() => {
+    undoState.token = null;
+    undoState.local = null;
+    undoState.timer = null;
+    els.undoBar.hidden = true;
+    document.body.classList.remove('has-undo');
+  }, 5000);
+}
+
+async function handleUndoClick() {
+  if (els.undoBtn.disabled) return;
+  const token = undoState.token;
+  const local = undoState.local;
+  els.undoBtn.disabled = true;
+  if (!token) {
+    clearUndo();
+    if (local) {
+      try {
+        local();
+      } catch {
+        // ignore
+      }
+    }
+    return;
+  }
+  try {
+    const res = await fetch(`/api/undo/${encodeURIComponent(token)}`, { method: 'POST' });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) {
+      throw new Error(data && data.error && data.error.message ? data.error.message : '撤销失败，请重试');
+    }
+    clearUndo();
+    if (data.type === 'item' && data.item) {
+      if (data.roomId === state.roomId) upsertItem(data.item);
+      toast('已撤销删除');
+    } else if (data.type === 'clear' && Array.isArray(data.items)) {
+      if (data.roomId === state.roomId) {
+        state.items = new Map(data.items.map((item) => [item.id, item]));
+        renderItems();
+      }
+      toast('已恢复全部内容');
+    } else if (data.type === 'room' && data.roomId) {
+      toast('已恢复房间');
+      navigateToRoom(data.roomId);
+    } else {
+      toast('已撤销');
+    }
+  } catch (err) {
+    clearUndo();
+    toast(err instanceof TypeError ? '无法连接服务器，请检查网络后重试' : err.message || '撤销失败，请重试', 'error');
+  }
+}
+
 async function deleteRoom() {
   const roomId = state.roomId;
   if (!roomId || els.deleteRoomBtn.disabled) return;
-  if (
-    !window.confirm(
-      '确定删除这个房间吗？房间内的所有内容（包括置顶）都会被永久删除，房间码立即失效，其他设备会断开。',
-    )
-  ) {
-    return;
-  }
   els.deleteRoomBtn.disabled = true;
   state.deletingRoomId = roomId;
   try {
     const res = await fetch(`/api/rooms/${encodeURIComponent(roomId)}`, { method: 'DELETE' });
+    const data = await res.json().catch(() => null);
     if (state.roomId !== roomId) return;
     if (res.status === 404) {
       state.deletingRoomId = null;
@@ -1025,12 +1132,13 @@ async function deleteRoom() {
       return;
     }
     if (!res.ok) {
-      const data = await res.json().catch(() => null);
       throw new Error((data && data.error && data.error.message) || '删除房间失败，请重试');
     }
+    state.deletingRoomId = null;
     forgetRoom(roomId);
     navigateHome();
-    toast('房间已删除');
+    if (data && data.undoToken) showUndo('房间已删除', { token: data.undoToken });
+    else toast('房间已删除');
   } catch (err) {
     state.deletingRoomId = null;
     if (state.roomId === roomId) {
@@ -1043,8 +1151,12 @@ async function deleteRoom() {
 async function clearAll() {
   const roomId = state.roomId;
   if (!roomId || state.items.size === 0 || els.clearAllBtn.disabled) return;
-  if (!window.confirm('确定清空这个房间里的全部内容吗？包括置顶内容，清空后无法恢复。')) return;
   els.clearAllBtn.disabled = true;
+  const snapshot = new Map(state.items);
+  const count = snapshot.size;
+  state.items.clear();
+  state.expanded.clear();
+  renderItems();
   try {
     const res = await fetch(`/api/rooms/${encodeURIComponent(roomId)}/items`, { method: 'DELETE' });
     if (state.roomId !== roomId) return;
@@ -1052,16 +1164,19 @@ async function clearAll() {
       showRoomError(ROOM_GONE);
       return;
     }
+    const data = await res.json().catch(() => null);
     if (!res.ok) {
-      const data = await res.json().catch(() => null);
       throw new Error((data && data.error && data.error.message) || '清空失败，请重试');
     }
-    state.items.clear();
-    state.expanded.clear();
-    renderItems();
-    toast('已清空房间内容');
+    if (data && data.undoToken) {
+      showUndo(`已清空 ${count} 条内容`, { token: data.undoToken });
+    }
   } catch (err) {
-    toast(err instanceof TypeError ? '无法连接服务器，请检查网络后重试' : err.message || '清空失败，请重试', 'error');
+    if (state.roomId === roomId) {
+      state.items = snapshot;
+      renderItems();
+      toast(err instanceof TypeError ? '无法连接服务器，请检查网络后重试' : err.message || '清空失败，请重试', 'error');
+    }
   } finally {
     els.clearAllBtn.disabled = false;
   }
@@ -1277,9 +1392,20 @@ function renderRecentRooms() {
     remove.setAttribute('aria-label', `从最近列表移除房间 ${room.roomId}`);
     remove.innerHTML = ICONS.close;
     remove.addEventListener('click', () => {
+      const previous = readRecentRooms();
       forgetRoom(room.roomId);
       renderRecentRooms();
-      toast('已从最近列表移除');
+      showUndo(`已从最近列表移除 ${room.roomId}`, {
+        onUndo: () => {
+          try {
+            localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(previous));
+          } catch {
+            // ignore
+          }
+          renderRecentRooms();
+          toast('已恢复');
+        },
+      });
     });
 
     row.append(link, remove);
@@ -1458,6 +1584,36 @@ function bindEvents() {
   });
   els.clearAllBtn.addEventListener('click', clearAll);
   els.deleteRoomBtn.addEventListener('click', deleteRoom);
+  els.undoBtn.addEventListener('click', handleUndoClick);
+  els.previewClose.addEventListener('click', closePreview);
+  els.previewCloseBtn.addEventListener('click', closePreview);
+  els.previewCopyBtn.addEventListener('click', async () => {
+    const item = previewItemId ? state.items.get(previewItemId) : null;
+    if (!item) {
+      closePreview();
+      return;
+    }
+    const ok = await copyText(item.content);
+    if (ok) {
+      toast('已复制整条内容');
+      closePreview();
+    } else {
+      toast('复制失败，请手动选中文本后按 ⌘/Ctrl + C 复制', 'error');
+    }
+  });
+  els.previewDialog.addEventListener('close', () => {
+    document.body.classList.remove('modal-open');
+    const target = previewReturnFocus;
+    previewReturnFocus = null;
+    previewItemId = null;
+    if (target instanceof HTMLElement && target.isConnected) {
+      target.focus({ preventScroll: true });
+    }
+  });
+  els.previewDialog.addEventListener('click', (event) => {
+    if (event.target === els.previewDialog) closePreview();
+  });
+  window.addEventListener('resize', () => requestAnimationFrame(applyTextClamping));
   els.helpBtn.addEventListener('click', toggleHelp);
   els.roomContent.addEventListener('click', handleItemsClick);
   els.roomContent.addEventListener('dblclick', handleRoomDoubleClick);

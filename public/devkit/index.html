@@ -33,6 +33,21 @@
         <a class="tool-crumb" href="/devkit">DevKit</a>
       </nav>
       <div class="topbar__right">
+        <div class="help-wrap" id="help-wrap">
+          <button type="button" class="icon-btn" id="help-btn" aria-label="使用说明" aria-expanded="false" aria-controls="help-popover" title="使用说明">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          </button>
+          <div class="help-popover" id="help-popover" role="dialog" aria-label="使用说明" hidden>
+            <h3 class="help-popover__title">怎么用 DevKit</h3>
+            <ul class="help-list">
+              <li>左侧切换 8 个小工具，地址栏 <code>#json</code>、<code>#regex</code> 等可直接定位</li>
+              <li>JSON、Diff、Base64、URL 点按钮执行，或按 <code>⌘/Ctrl + Enter</code></li>
+              <li>哈希、时间戳、正则、文本统计会随输入实时更新</li>
+              <li>哈希、时间、密码、UUID 旁边的「复制」可单独复制结果</li>
+              <li>JSON 解析失败会提示错误信息，文本对比每边最多 2000 行</li>
+            </ul>
+          </div>
+        </div>
         <button type="button" class="icon-btn theme-toggle" id="theme-toggle" title="主题：跟随系统（点击切换）" aria-label="切换主题">
           <span class="theme-toggle__icon" aria-hidden="true"></span>
         </button>
@@ -44,7 +59,7 @@
     <header class="dk-hero">
       <div class="dk-hero__meta">
         <span>TOOL 02 / DEVELOPER KIT</span>
-        <span>LOCAL · NO UPLOAD</span>
+        <span>JSON · DIFF · HASH · TIME</span>
       </div>
       <h1 class="dk-hero__title">
         DevKit
@@ -52,7 +67,7 @@
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.55 6.7 5.3 11.45 12 12-6.7.55-11.45 5.3-12 12-.55-6.7-5.3-11.45-12-12C6.7 11.45 11.45 6.7 12 0Z"/></svg>
         </span>
       </h1>
-      <p class="dk-hero__sub">开发者小工具集 · 8 个小工具，全部在浏览器本地计算，数据不上传。</p>
+      <p class="dk-hero__sub">开发者小工具集 · 8 个小工具。</p>
     </header>
 
     <div class="dk-layout">
@@ -345,13 +360,14 @@
 
   <footer class="dk-foot">
     <div class="shell dk-foot__inner">
-      <span>DEVKIT — LOCAL TOOLKIT</span>
-      <span>所有计算都在浏览器完成，不会上传任何内容</span>
+      <span>DEVKIT — DEVELOPER TOOLKIT</span>
+      <span>JSON · Diff · 编解码 · 哈希 · 时间戳 · 正则 · 文本统计</span>
     </div>
   </footer>
 
   <div class="dk-toast" id="dk-toast" role="status" aria-live="polite"></div>
 
+  <script src="/help.js"></script>
   <script src="/devkit/hash.js"></script>
   <script src="/devkit/devkit.js"></script>
 </body>

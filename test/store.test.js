@@ -281,3 +281,34 @@ test('store.json 损坏时备份并以空数据启动', (t) => {
   const backups = fs.readdirSync(dataDir).filter((f) => f.startsWith('store.json.corrupt-'));
   assert.equal(backups.length, 1);
 });
+
+test('软删除与恢复：take/restore 保留文件并可恢复', (t) => {
+  const { store } = makeStore(t);
+  const roomId = store.createRoom(1000);
+  writeStoredFile(store, 'soft-file', 'hello');
+  store.addFile(roomId, { name: 'soft.txt', mime: 'text/plain', size: 5, fileId: 'soft-file' }, 1000);
+  store.addText(roomId, 'second', 1000);
+
+  const taken = store.takeItem(roomId, 'soft-file', 2000);
+  assert.equal(taken.index, 1);
+  assert.equal(store.getItem(roomId, 'soft-file'), null);
+  assert.ok(fs.existsSync(path.join(store.filesDir, 'soft-file')));
+  store.restoreItem(roomId, taken.item, taken.index, 2500);
+  assert.ok(store.getItem(roomId, 'soft-file'));
+  assert.equal(store.getRoom(roomId, { touch: false }).items[1].id, 'soft-file');
+
+  const items = store.takeRoomItems(roomId, 3000);
+  assert.equal(items.length, 2);
+  assert.equal(store.getRoom(roomId, { touch: false }).items.length, 0);
+  store.restoreRoomItems(roomId, items, 3500);
+  assert.equal(store.getRoom(roomId, { touch: false }).items.length, 2);
+
+  const room = store.takeRoom(roomId);
+  assert.equal(store.hasRoom(roomId), false);
+  store.restoreRoom(roomId, room);
+  assert.equal(store.hasRoom(roomId), true);
+  assert.equal(store.getRoom(roomId, { touch: false }).items.length, 2);
+
+  store.purgeRoom(room);
+  assert.ok(!fs.existsSync(path.join(store.filesDir, 'soft-file')));
+});

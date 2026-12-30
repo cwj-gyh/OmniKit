@@ -91,6 +91,7 @@ test('工具箱首页与 ClipRelay 工具页可访问并带安全头', async () 
   assert.match(homeHtml, /href="\/cliprelay"/);
   assert.match(homeHtml, /href="\/devkit"/);
   assert.match(homeHtml, /href="\/picpress"/);
+  assert.match(homeHtml, /href="\/cmdnotes"/);
 
   const tool = await fetch(`${baseUrl}/cliprelay`);
   assert.equal(tool.status, 200);
@@ -123,6 +124,16 @@ test('工具箱首页与 ClipRelay 工具页可访问并带安全头', async () 
   assert.equal((await fetch(`${baseUrl}/picpress/`)).status, 200);
   assert.equal((await fetch(`${baseUrl}/picpress/picpress.js`)).status, 200);
   assert.equal((await fetch(`${baseUrl}/picpress/picpress.css`)).status, 200);
+
+  const cmdnotes = await fetch(`${baseUrl}/cmdnotes`);
+  assert.equal(cmdnotes.status, 200);
+  assert.match(cmdnotes.headers.get('content-type'), /text\/html/);
+  const cmdnotesHtml = await cmdnotes.text();
+  assert.match(cmdnotesHtml, /CmdNotes/);
+  assert.match(cmdnotesHtml, /\/cmdnotes\/cmdnotes\.js/);
+  assert.equal((await fetch(`${baseUrl}/cmdnotes/`)).status, 200);
+  assert.equal((await fetch(`${baseUrl}/cmdnotes/cmdnotes.js`)).status, 200);
+  assert.equal((await fetch(`${baseUrl}/cmdnotes/cmdnotes.css`)).status, 200);
 
   const legacy = await fetch(`${baseUrl}/?room=AB12`, { redirect: 'manual' });
   assert.equal(legacy.status, 302);
@@ -200,12 +211,26 @@ test('发送文本、校验、删除', async () => {
   assert.equal((await delWrongRoom.json()).error.code, 'ITEM_NOT_FOUND');
 
   const del = await fetch(`${baseUrl}/api/rooms/${roomId}/items/${item.id}`, { method: 'DELETE' });
-  assert.equal(del.status, 204);
+  assert.equal(del.status, 200);
+  const delBody = await del.json();
+  assert.ok(delBody.undoToken);
   list = await (await getRoom(roomId)).json();
   assert.ok(!list.items.some((it) => it.id === item.id));
 
+  const undo = await fetch(`${baseUrl}/api/undo/${delBody.undoToken}`, { method: 'POST' });
+  assert.equal(undo.status, 200);
+  assert.equal((await undo.json()).type, 'item');
+  list = await (await getRoom(roomId)).json();
+  assert.ok(list.items.some((it) => it.id === item.id));
+
+  const del2 = await fetch(`${baseUrl}/api/rooms/${roomId}/items/${item.id}`, { method: 'DELETE' });
+  assert.equal(del2.status, 200);
   const delAgain = await fetch(`${baseUrl}/api/rooms/${roomId}/items/${item.id}`, { method: 'DELETE' });
   assert.equal(delAgain.status, 404);
+
+  const expired = await fetch(`${baseUrl}/api/undo/not-a-token`, { method: 'POST' });
+  assert.equal(expired.status, 404);
+  assert.equal((await expired.json()).error.code, 'UNDO_EXPIRED');
 
   const delUnknownRoom = await fetch(`${baseUrl}/api/rooms/ZZZZ/items/${item.id}`, { method: 'DELETE' });
   assert.equal(delUnknownRoom.status, 404);
@@ -364,19 +389,47 @@ test('WebSocket 实时推送增删清空事件到多个客户端', async () => {
   assert.equal(fileEvent.item.name, 'note.txt');
 
   const del = await fetch(`${baseUrl}/api/rooms/${roomId}/items/${textItem.id}`, { method: 'DELETE' });
-  assert.equal(del.status, 204);
+  assert.equal(del.status, 200);
+  const delBody = await del.json();
+  assert.ok(delBody.undoToken);
   await waitFor(() => a.events.find((e) => e.type === 'item-deleted' && e.id === textItem.id), 'delete A');
   await waitFor(() => b.events.find((e) => e.type === 'item-deleted' && e.id === textItem.id), 'delete B');
 
+  const undoItem = await fetch(`${baseUrl}/api/undo/${delBody.undoToken}`, { method: 'POST' });
+  assert.equal(undoItem.status, 200);
+  assert.equal((await undoItem.json()).type, 'item');
+  await waitFor(() => a.events.find((e) => e.type === 'item-restored' && e.item.id === textItem.id), 'restore A');
+  await waitFor(() => b.events.find((e) => e.type === 'item-restored' && e.item.id === textItem.id), 'restore B');
+
   const clear = await fetch(`${baseUrl}/api/rooms/${roomId}/items`, { method: 'DELETE' });
-  assert.equal(clear.status, 204);
+  assert.equal(clear.status, 200);
+  const clearBody = await clear.json();
+  assert.ok(clearBody.undoToken);
   await waitFor(() => a.events.find((e) => e.type === 'room-cleared'), 'clear A');
   await waitFor(() => b.events.find((e) => e.type === 'room-cleared'), 'clear B');
 
-  const list = await (await getRoom(roomId)).json();
+  let list = await (await getRoom(roomId)).json();
   assert.deepEqual(list.items, []);
-  const dl = await fetch(`${baseUrl}/api/rooms/${roomId}/items/${fileItem.id}/file`);
+  let dl = await fetch(`${baseUrl}/api/rooms/${roomId}/items/${fileItem.id}/file`);
   assert.equal(dl.status, 404);
+
+  const undoClear = await fetch(`${baseUrl}/api/undo/${clearBody.undoToken}`, { method: 'POST' });
+  assert.equal(undoClear.status, 200);
+  const undoClearBody = await undoClear.json();
+  assert.equal(undoClearBody.type, 'clear');
+  assert.equal(undoClearBody.items.length, 2);
+  await waitFor(() => a.events.find((e) => e.type === 'items-restored'), 'items restored A');
+  await waitFor(() => b.events.find((e) => e.type === 'items-restored'), 'items restored B');
+  list = await (await getRoom(roomId)).json();
+  assert.equal(list.items.length, 2);
+  dl = await fetch(`${baseUrl}/api/rooms/${roomId}/items/${fileItem.id}/file`);
+  assert.equal(dl.status, 200);
+  assert.equal(await dl.text(), 'abc');
+
+  const clearAgain = await fetch(`${baseUrl}/api/rooms/${roomId}/items`, { method: 'DELETE' });
+  assert.equal(clearAgain.status, 200);
+  list = await (await getRoom(roomId)).json();
+  assert.deepEqual(list.items, []);
 
   a.ws.close();
   b.ws.close();
@@ -521,7 +574,7 @@ test('过期清理：移除条目、广播、房间过期', async () => {
   assert.equal((await getRoom(roomId)).status, 404);
 });
 
-test('删除房间：内容与文件一并清理、广播并让房间码失效', async () => {
+test('删除房间：房间码立即失效、支持撤销恢复，二次删除彻底生效', async () => {
   const roomId = await createRoom();
   const { events, closed } = await connectWs(roomId);
   await waitFor(() => events.some((e) => e.type === 'connected'), 'connected');
@@ -534,15 +587,30 @@ test('删除房间：内容与文件一并清理、广播并让房间码失效',
   assert.ok(fs.existsSync(path.join(DATA_DIR, 'files', fileItem.id)));
 
   const res = await fetch(`${baseUrl}/api/rooms/${roomId}`, { method: 'DELETE' });
-  assert.equal(res.status, 204);
+  assert.equal(res.status, 200);
+  const resBody = await res.json();
+  assert.ok(resBody.undoToken);
   await waitFor(() => events.find((e) => e.type === 'room-deleted'), 'room-deleted event');
   assert.equal(await closed, 4409);
 
   assert.equal((await getRoom(roomId)).status, 404);
   assert.equal((await fetch(`${baseUrl}/api/rooms/${roomId}/items/${fileItem.id}/file`)).status, 404);
-  assert.ok(!fs.existsSync(path.join(DATA_DIR, 'files', fileItem.id)));
   assert.equal((await sendText(roomId, 'nope')).status, 404);
 
+  const undo = await fetch(`${baseUrl}/api/undo/${resBody.undoToken}`, { method: 'POST' });
+  assert.equal(undo.status, 200);
+  const undoBody = await undo.json();
+  assert.equal(undoBody.type, 'room');
+  assert.equal(undoBody.roomId, roomId);
+  assert.equal((await getRoom(roomId)).status, 200);
+  const restoredList = await (await getRoom(roomId)).json();
+  assert.equal(restoredList.items.length, 2);
+  const restoredFile = await fetch(`${baseUrl}/api/rooms/${roomId}/items/${fileItem.id}/file`);
+  assert.equal(restoredFile.status, 200);
+  assert.equal(await restoredFile.text(), 'bye');
+
+  const res2 = await fetch(`${baseUrl}/api/rooms/${roomId}`, { method: 'DELETE' });
+  assert.equal(res2.status, 200);
   const again = await fetch(`${baseUrl}/api/rooms/${roomId}`, { method: 'DELETE' });
   assert.equal(again.status, 404);
   assert.equal((await again.json()).error.code, 'ROOM_NOT_FOUND');

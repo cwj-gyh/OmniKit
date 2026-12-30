@@ -194,6 +194,71 @@ export class Store {
     return removed;
   }
 
+  takeItem(roomId, itemId, now = Date.now()) {
+    const room = this.rooms.get(roomId);
+    if (!room) return null;
+    const index = room.items.findIndex((item) => item.id === itemId);
+    if (index === -1) return null;
+    const [item] = room.items.splice(index, 1);
+    room.lastAccessAt = now;
+    this._save();
+    return { item, index };
+  }
+
+  restoreItem(roomId, item, index = 0, now = Date.now()) {
+    const room = this.rooms.get(roomId);
+    if (!room) return null;
+    if (!room.items.some((existing) => existing.id === item.id)) {
+      const at = Math.max(0, Math.min(Number(index) || 0, room.items.length));
+      room.items.splice(at, 0, item);
+    }
+    room.lastAccessAt = now;
+    this._save();
+    return item;
+  }
+
+  purgeItem(item) {
+    this._removeFileFor(item);
+  }
+
+  takeRoomItems(roomId, now = Date.now()) {
+    const room = this.rooms.get(roomId);
+    if (!room) return null;
+    const items = room.items;
+    room.items = [];
+    room.lastAccessAt = now;
+    this._save();
+    return items;
+  }
+
+  restoreRoomItems(roomId, items, now = Date.now()) {
+    const room = this.rooms.get(roomId);
+    if (!room) return null;
+    room.items = items;
+    room.lastAccessAt = now;
+    this._save();
+    return items;
+  }
+
+  takeRoom(roomId) {
+    const room = this.rooms.get(roomId);
+    if (!room) return null;
+    this.rooms.delete(roomId);
+    this._save();
+    return room;
+  }
+
+  restoreRoom(roomId, room) {
+    if (this.rooms.has(roomId)) return null;
+    this.rooms.set(roomId, room);
+    this._save();
+    return room;
+  }
+
+  purgeRoom(room) {
+    for (const item of room.items) this._removeFileFor(item);
+  }
+
   clearRoom(roomId, now = Date.now()) {
     const room = this.rooms.get(roomId);
     if (!room) return null;

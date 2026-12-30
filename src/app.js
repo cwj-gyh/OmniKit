@@ -11,6 +11,7 @@ import { Store, isPreviewableImage } from './store.js';
 
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const HEARTBEAT_INTERVAL_MS = 30 * 1000;
+const UNDO_TTL_MS = 8000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const CSP = [
@@ -133,6 +134,22 @@ export function createAppServer(config) {
     roomIdleTtlMs: config.roomIdleTtlMs,
     maxTextBytes: config.maxTextBytes,
   });
+  const undos = new Map();
+
+  function addUndo({ undo, finalize }) {
+    const token = randomUUID();
+    const timer = setTimeout(() => {
+      undos.delete(token);
+      try {
+        if (finalize) finalize();
+      } catch (err) {
+        console.error('[undo] 清理删除内容失败:', err.message);
+      }
+    }, UNDO_TTL_MS);
+    timer.unref?.();
+    undos.set(token, { timer, undo, finalize, expiresAt: Date.now() + UNDO_TTL_MS });
+    return token;
+  }
   const hub = new Hub();
   const app = express();
   app.disable('x-powered-by');
@@ -185,6 +202,11 @@ export function createAppServer(config) {
   app.get(['/picpress', '/picpress/'], (req, res) => {
     res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.join(PUBLIC_DIR, 'picpress', 'index.html'));
+  });
+
+  app.get(['/cmdnotes', '/cmdnotes/'], (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(PUBLIC_DIR, 'cmdnotes', 'index.html'));
   });
 
   app.use(
@@ -337,29 +359,93 @@ export function createAppServer(config) {
     const roomId = normalizeRoomId(req.params.roomId);
     if (!roomId) return sendError(res, 400, 'INVALID_ROOM', '房间码格式不正确');
     if (!store.hasRoom(roomId)) return sendError(res, 404, 'ROOM_NOT_FOUND', '房间不存在或已过期');
-    const removed = store.deleteItem(roomId, req.params.itemId);
-    if (!removed) return sendError(res, 404, 'ITEM_NOT_FOUND', '内容不存在或已删除');
-    hub.broadcast(roomId, { type: 'item-deleted', id: removed.id });
-    res.status(204).end();
+    const taken = store.takeItem(roomId, req.params.itemId);
+    if (!taken) return sendError(res, 404, 'ITEM_NOT_FOUND', '内容不存在或已删除');
+    hub.broadcast(roomId, { type: 'item-deleted', id: taken.item.id });
+    const undoToken = addUndo({
+      undo: () => {
+        const restored = store.restoreItem(roomId, taken.item, taken.index);
+        if (!restored) return null;
+        hub.broadcast(roomId, { type: 'item-restored', item: restored });
+        return { type: 'item', roomId, item: restored };
+      },
+      finalize: () => store.purgeItem(taken.item),
+    });
+    res.json({ ok: true, itemId: taken.item.id, undoToken, undoExpiresAt: Date.now() + UNDO_TTL_MS });
   });
 
   app.delete('/api/rooms/:roomId/items', (req, res) => {
     const roomId = normalizeRoomId(req.params.roomId);
     if (!roomId) return sendError(res, 400, 'INVALID_ROOM', '房间码格式不正确');
     if (!store.hasRoom(roomId)) return sendError(res, 404, 'ROOM_NOT_FOUND', '房间不存在或已过期');
-    store.clearRoom(roomId);
+    const takenItems = store.takeRoomItems(roomId);
+    if (!takenItems) return sendError(res, 404, 'ROOM_NOT_FOUND', '房间不存在或已过期');
     hub.broadcast(roomId, { type: 'room-cleared' });
-    res.status(204).end();
+    const undoToken = addUndo({
+      undo: () => {
+        if (!store.hasRoom(roomId)) return null;
+        const restored = store.restoreRoomItems(roomId, takenItems);
+        if (!restored) return null;
+        hub.broadcast(roomId, { type: 'items-restored', items: restored });
+        return { type: 'clear', roomId, items: restored };
+      },
+      finalize: () => {
+        for (const item of takenItems) store.purgeItem(item);
+      },
+    });
+    res.json({ ok: true, cleared: takenItems.length, undoToken, undoExpiresAt: Date.now() + UNDO_TTL_MS });
   });
 
   app.delete('/api/rooms/:roomId', (req, res) => {
     const roomId = normalizeRoomId(req.params.roomId);
     if (!roomId) return sendError(res, 400, 'INVALID_ROOM', '房间码格式不正确');
-    const removed = store.deleteRoom(roomId);
+    const removed = store.takeRoom(roomId);
     if (!removed) return sendError(res, 404, 'ROOM_NOT_FOUND', '房间不存在或已过期');
     hub.broadcast(roomId, { type: 'room-deleted' });
     hub.closeRoom(roomId, 4409, 'ROOM_DELETED');
-    res.status(204).end();
+    const undoToken = addUndo({
+      undo: () => {
+        const restored = store.restoreRoom(roomId, removed);
+        if (!restored) return null;
+        return { type: 'room', roomId };
+      },
+      finalize: () => store.purgeRoom(removed),
+    });
+    res.json({ ok: true, roomId, undoToken, undoExpiresAt: Date.now() + UNDO_TTL_MS });
+  });
+
+  app.post('/api/undo/:token', (req, res) => {
+    const token = String(req.params.token || '');
+    const entry = undos.get(token);
+    if (!entry || entry.expiresAt < Date.now()) {
+      if (entry) {
+        clearTimeout(entry.timer);
+        undos.delete(token);
+        try {
+          entry.finalize?.();
+        } catch {
+          // ignore
+        }
+      }
+      return sendError(res, 404, 'UNDO_EXPIRED', '撤销已过期');
+    }
+    clearTimeout(entry.timer);
+    undos.delete(token);
+    let result = null;
+    try {
+      result = entry.undo ? entry.undo() : null;
+    } catch (err) {
+      console.error('[undo] 恢复失败:', err.message);
+    }
+    if (!result) {
+      try {
+        entry.finalize?.();
+      } catch {
+        // ignore
+      }
+      return sendError(res, 409, 'UNDO_FAILED', '撤销失败');
+    }
+    res.json({ ok: true, ...result });
   });
 
   app.use('/api', (req, res) => {
@@ -472,6 +558,15 @@ export function createAppServer(config) {
   }
 
   async function close() {
+    for (const entry of undos.values()) {
+      clearTimeout(entry.timer);
+      try {
+        entry.finalize?.();
+      } catch {
+        // ignore
+      }
+    }
+    undos.clear();
     clearInterval(heartbeat);
     for (const ws of wss.clients) {
       try {

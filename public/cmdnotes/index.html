@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F2E7">
+  <meta name="description" content="CmdNotes · 命令夹：保存常用命令与备注，搜索后一点即复制。">
+  <title>CmdNotes · OmniKit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F6B000'/%3E%3Crect x='7.5' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23FFF9EC'/%3E%3Crect x='7.5' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3C/svg%3E">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/cmdnotes/cmdnotes.css">
+</head>
+<body class="cmdnotes">
+  <a class="skip-link" href="#library">跳到命令列表</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar" id="top">
+    <div class="shell topbar__inner">
+      <nav class="crumbs" aria-label="位置">
+        <a class="brand" href="/" aria-label="返回 OmniKit 工具箱" title="返回工具箱">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="30" height="30">
+              <rect width="32" height="32" rx="9" fill="#F6B000"/>
+              <rect x="7.5" y="7.5" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+              <rect x="17" y="7.5" width="7.5" height="7.5" rx="2.2" fill="#FFF9EC"/>
+              <rect x="7.5" y="17" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+              <rect x="17" y="17" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+            </svg>
+          </span>
+          <span class="brand__name">OMNIKIT</span>
+        </a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <a class="tool-crumb" href="/cmdnotes">CmdNotes</a>
+      </nav>
+      <div class="topbar__right">
+        <button class="ghost-btn topbar-btn" id="exportBtn" type="button" aria-label="导出备份">导出</button>
+        <button class="ghost-btn topbar-btn" id="importBtn" type="button" aria-label="导入备份">导入</button>
+        <div class="help-wrap" id="help-wrap">
+          <button type="button" class="icon-btn" id="help-btn" aria-label="使用说明" aria-expanded="false" aria-controls="help-popover" title="使用说明">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          </button>
+          <div class="help-popover" id="help-popover" role="dialog" aria-label="使用说明" hidden>
+            <h3 class="help-popover__title">怎么复制 / 使用说明</h3>
+            <ul class="help-list">
+              <li><strong>点击命令卡片</strong>：复制整条命令</li>
+              <li><strong>选中卡片里的部分文字</strong>：松开鼠标即复制所选内容</li>
+              <li><strong>搜索框回车</strong>：复制第一条搜索结果；按 <code>/</code> 或 <code>⌘/Ctrl + K</code> 聚焦搜索</li>
+              <li><strong>卡片右上角图标</strong>：图钉＝置顶 / 取消置顶、眼睛＝预览完整命令、铅笔＝编辑、垃圾桶＝删除</li>
+              <li><strong>误删了？</strong>删除后 5 秒内可在底部点「撤销」恢复</li>
+              <li><strong>导出 / 导入</strong>：右上角可备份或合并 JSON 数据；按 <code>N</code> 新建命令</li>
+            </ul>
+          </div>
+        </div>
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" title="主题：跟随系统（点击切换）" aria-label="切换主题">
+          <span class="theme-toggle__icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="storage-warning" id="storageWarning" role="alert" hidden>
+    <div class="shell warning-inner">
+      <span>浏览器存储不可用，改动不会被保存。</span>
+      <button class="text-btn" id="warningExport" type="button">导出</button>
+    </div>
+  </div>
+
+  <main class="shell cn-main">
+    <header class="cn-hero">
+      <div class="cn-hero__meta">
+        <span>TOOL 04 / COMMAND NOTES</span>
+        <span>SEARCH · COPY · PIN</span>
+      </div>
+      <h1 class="cn-hero__title">
+        CmdNotes
+        <span class="cn-hero__spark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.55 6.7 5.3 11.45 12 12-6.7.55-11.45 5.3-12 12-.55-6.7-5.3-11.45-12-12C6.7 11.45 11.45 6.7 12 0Z"/></svg>
+        </span>
+      </h1>
+      <p class="cn-hero__sub">命令夹 · 把常用命令和备注存到一起，搜一下、点一下，直接复制。</p>
+    </header>
+
+    <div class="search-toolbar">
+      <div class="search-box" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+        <label class="sr-only" for="searchInput">搜索命令或备注</label>
+        <input id="searchInput" type="search" placeholder="搜索命令或备注…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="clear-search" id="clearSearch" type="button" aria-label="清除搜索" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <button class="primary-btn search-add" id="addBtn" type="button" aria-label="添加命令">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="add-label">添加命令</span>
+      </button>
+    </div>
+
+    <p class="sr-only" id="searchMeta" aria-live="polite"></p>
+
+    <section id="library" class="cn-library" aria-labelledby="libraryTitle" tabindex="-1">
+      <div class="library-head" id="libraryHead">
+        <h2 id="libraryTitle">全部命令</h2>
+        <span class="library-count" id="libraryCount">0 条</span>
+      </div>
+      <div class="grid" id="cardGrid"></div>
+      <div id="emptyState" hidden></div>
+    </section>
+  </main>
+
+  <footer class="cn-foot">
+    <div class="shell cn-foot__inner">
+      <span>CMDNOTES — COMMAND LIBRARY</span>
+      <span>快捷键：/ 搜索 · N 新建 · Enter 复制第一条 · Esc 清空</span>
+    </div>
+  </footer>
+
+  <dialog id="editorDialog" aria-labelledby="editorTitle">
+    <form class="sheet" id="editorForm" novalidate>
+      <div class="sheet-head">
+        <h2 id="editorTitle">添加命令</h2>
+        <button class="icon-btn sheet-close" id="editorClose" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="commandInput">命令</label>
+        <div class="terminal-input">
+          <span class="terminal-prompt" aria-hidden="true">$</span>
+          <textarea id="commandInput" name="command" rows="4" placeholder="输入命令，支持多行" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="commandError" required></textarea>
+        </div>
+        <p class="field-error" id="commandError" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="noteInput">备注</label>
+        <input id="noteInput" name="note" type="text" maxlength="100" placeholder="给这条命令起个好找的名字" autocomplete="off" aria-describedby="noteError" required>
+        <p class="field-error" id="noteError" hidden></p>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="ghost-btn" id="editorCancel" type="button">取消</button>
+        <button class="primary-btn" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="previewDialog" aria-labelledby="previewTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="previewTitle">命令预览</h2>
+        <button class="icon-btn sheet-close" id="previewClose" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="preview-note" id="previewNote"></p>
+      <pre class="preview-code" id="previewCode" tabindex="0" aria-label="完整命令"></pre>
+      <div class="sheet-actions">
+        <button class="primary-btn" id="previewCopy" type="button">复制</button>
+      </div>
+    </div>
+  </dialog>
+
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div class="undo-bar" id="undoBar" role="status" aria-live="polite" hidden>
+    <span>已删除</span>
+    <button class="undo-btn" id="undoBtn" type="button">撤销</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg id="toastIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+    <span id="toastText"></span>
+  </div>
+
+  <script src="/help.js"></script>
+  <script src="/cmdnotes/cmdnotes.js"></script>
+</body>
+</html>

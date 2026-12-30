@@ -41,17 +41,18 @@
 
   <main class="tb-main">
     <div class="screen screen--hero">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero" data-active="cliprelay" aria-labelledby="hero-title">
       <div class="shell hero__inner">
         <div class="hero__meta">
           <span class="hero__kicker">PERSONAL TOOLBOX<span class="hero__kicker-sep" aria-hidden="true">/</span>OMNIKIT</span>
+          <span class="hero__auto" aria-hidden="true">AUTO PLAY · 4 TOOLS</span>
         </div>
 
         <div class="hero__main">
           <div class="hero__lead">
             <h1 class="hero__title" id="hero-title">
               <span class="hero__line"><span class="hero__line-inner">OMNIKIT</span></span>
-              <span class="hero__line hero__line--outline"><span class="hero__line-inner">TOOLBOX</span></span>
+              <span class="hero__line hero__line--outline"><span class="hero__line-inner hero__line-inner--tool" id="hero-tool-word">CLIPRELAY</span></span>
             </h1>
             <div class="hero__under">
               <p class="hero__cn">
@@ -60,74 +61,108 @@
                   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.55 6.7 5.3 11.45 12 12-6.7.55-11.45 5.3-12 12-.55-6.7-5.3-11.45-12-12C6.7 11.45 11.45 6.7 12 0Z"/></svg>
                 </span>
               </p>
-              <a class="hero__scroll pop-pill pop-pill--cream" href="#tools">
-                <span>查看工具</span>
+              <a class="hero__open pop-pill pop-pill--cream" id="hero-open" href="/cliprelay">
+                <span id="hero-open-label">打开 ClipRelay</span>
                 <span class="pop-pill__arrows" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
                 </span>
               </a>
+              <a class="hero__all" href="#tools">全部工具 <span aria-hidden="true">↓</span></a>
             </div>
+            <p class="hero__now" id="hero-now">
+              <span class="hero__now-num" id="hero-now-num">01</span>
+              <span class="hero__now-name" id="hero-now-name">ClipRelay</span>
+              <span class="hero__now-desc" id="hero-now-desc">跨设备剪贴板 · 文本、图片、文件</span>
+            </p>
           </div>
 
           <div class="hero__collage">
-            <div class="hero__deck">
-              <a class="hero__tcard hero__tcard--cliprelay is-active" href="/cliprelay" aria-label="打开 ClipRelay 工具">
-                <span class="hero__tcard-top">
-                  <span class="hero__tcard-tag">TOOL 01</span>
-                  <span class="hero__tcard-arrow" aria-hidden="true">
+            <div class="hero__stage">
+              <span class="hero__back hero__back--a" aria-hidden="true"></span>
+              <span class="hero__back hero__back--b" aria-hidden="true"></span>
+              <a class="hero__showcase hero__showcase--cliprelay is-active" data-tool="cliprelay" href="/cliprelay" aria-label="打开 ClipRelay 工具">
+                <span class="hero__showcase-top">
+                  <span class="hero__showcase-tag">TOOL 01</span>
+                  <span class="hero__showcase-arrow" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
                   </span>
                 </span>
-                <span class="hero__tcard-mark" aria-hidden="true">
-                  <svg viewBox="0 0 32 32" width="46" height="46">
-                    <rect width="32" height="32" rx="9" fill="#2B46F0"/>
-                    <path d="M9 12.5h13l-3.6-3.6M23 19.5H10l3.6 3.6" fill="none" stroke="#FFF9EC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
+                <span class="hero__showcase-body">
+                  <span class="hero__showcase-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="92" height="92"><rect width="32" height="32" rx="9" fill="#2B46F0"/><path d="M9 12.5h13l-3.6-3.6M23 19.5H10l3.6 3.6" fill="none" stroke="#FFF9EC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="hero__showcase-info">
+                    <span class="hero__showcase-name">ClipRelay</span>
+                    <span class="hero__showcase-desc">跨设备剪贴板 · 文本、图片、文件</span>
+                  </span>
                 </span>
-                <span class="hero__tcard-info">
-                  <span class="hero__tcard-name">ClipRelay</span>
-                  <span class="hero__tcard-desc">跨设备剪贴板 · 文本、图片、文件</span>
+                <span class="hero__showcase-tab" aria-hidden="true">
+                  <span class="hero__showcase-tab-name">ClipRelay</span>
+                  <span class="hero__showcase-tab-meta">CLIPBOARD / SYNC</span>
                 </span>
               </a>
-
-              <a class="hero__tcard hero__tcard--devkit" href="/devkit" aria-label="打开 DevKit 工具">
-                <span class="hero__tcard-top">
-                  <span class="hero__tcard-tag">TOOL 02</span>
-                  <span class="hero__tcard-arrow" aria-hidden="true">
+              <a class="hero__showcase hero__showcase--devkit" data-tool="devkit" href="/devkit" aria-label="打开 DevKit 工具">
+                <span class="hero__showcase-top">
+                  <span class="hero__showcase-tag">TOOL 02</span>
+                  <span class="hero__showcase-arrow" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
                   </span>
                 </span>
-                <span class="hero__tcard-mark" aria-hidden="true">
-                  <svg viewBox="0 0 32 32" width="46" height="46">
-                    <rect width="32" height="32" rx="9" fill="#F46F2C"/>
-                    <path d="m12.5 10-5 6 5 6M19.5 10l5 6-5 6M17.6 8.5l-3.2 15" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
+                <span class="hero__showcase-body">
+                  <span class="hero__showcase-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="92" height="92"><rect width="32" height="32" rx="9" fill="#F46F2C"/><path d="m12.5 10-5 6 5 6M19.5 10l5 6-5 6M17.6 8.5l-3.2 15" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="hero__showcase-info">
+                    <span class="hero__showcase-name">DevKit</span>
+                    <span class="hero__showcase-desc">开发者小工具集 · 8 个小工具</span>
+                  </span>
                 </span>
-                <span class="hero__tcard-info">
-                  <span class="hero__tcard-name">DevKit</span>
-                  <span class="hero__tcard-desc">开发者小工具集 · 8 个小工具</span>
+                <span class="hero__showcase-tab" aria-hidden="true">
+                  <span class="hero__showcase-tab-name">DevKit</span>
+                  <span class="hero__showcase-tab-meta">DEVELOPER / KIT</span>
                 </span>
               </a>
-
-              <a class="hero__tcard hero__tcard--picpress" href="/picpress" aria-label="打开 PicPress 工具">
-                <span class="hero__tcard-top">
-                  <span class="hero__tcard-tag">TOOL 03</span>
-                  <span class="hero__tcard-arrow" aria-hidden="true">
+              <a class="hero__showcase hero__showcase--picpress" data-tool="picpress" href="/picpress" aria-label="打开 PicPress 工具">
+                <span class="hero__showcase-top">
+                  <span class="hero__showcase-tag">TOOL 03</span>
+                  <span class="hero__showcase-arrow" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
                   </span>
                 </span>
-                <span class="hero__tcard-mark" aria-hidden="true">
-                  <svg viewBox="0 0 32 32" width="46" height="46">
-                    <rect width="32" height="32" rx="9" fill="#141414"/>
-                    <rect x="6.5" y="8" width="19" height="16" rx="3" fill="none" stroke="#FFF9EC" stroke-width="2.2"/>
-                    <circle cx="12.5" cy="13" r="1.8" fill="#F6B000"/>
-                    <path d="m8 21.5 5.2-5.2 4.6 4.6 3-2.6 4.2 4.2" fill="none" stroke="#FFF9EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
+                <span class="hero__showcase-body">
+                  <span class="hero__showcase-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="92" height="92"><rect width="32" height="32" rx="9" fill="#141414"/><rect x="6.5" y="8" width="19" height="16" rx="3" fill="none" stroke="#FFF9EC" stroke-width="2.2"/><circle cx="12.5" cy="13" r="1.8" fill="#F6B000"/><path d="m8 21.5 5.2-5.2 4.6 4.6 3-2.6 4.2 4.2" fill="none" stroke="#FFF9EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="hero__showcase-info">
+                    <span class="hero__showcase-name">PicPress</span>
+                    <span class="hero__showcase-desc">图片压缩 · 调质量、改尺寸、换格式</span>
+                  </span>
                 </span>
-                <span class="hero__tcard-info">
-                  <span class="hero__tcard-name">PicPress</span>
-                  <span class="hero__tcard-desc">图片压缩 · 本地处理，清晰又轻巧</span>
+                <span class="hero__showcase-tab" aria-hidden="true">
+                  <span class="hero__showcase-tab-name">PicPress</span>
+                  <span class="hero__showcase-tab-meta">IMAGE / COMPRESS</span>
+                </span>
+              </a>
+              <a class="hero__showcase hero__showcase--cmdnotes" data-tool="cmdnotes" href="/cmdnotes" aria-label="打开 CmdNotes 工具">
+                <span class="hero__showcase-top">
+                  <span class="hero__showcase-tag">TOOL 04</span>
+                  <span class="hero__showcase-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+                  </span>
+                </span>
+                <span class="hero__showcase-body">
+                  <span class="hero__showcase-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="92" height="92"><rect width="32" height="32" rx="9" fill="#141414"/><path d="m9.5 11 5.5 5-5.5 5M17.5 21h5.5" fill="none" stroke="#4EAEBF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="hero__showcase-info">
+                    <span class="hero__showcase-name">CmdNotes</span>
+                    <span class="hero__showcase-desc">命令夹 · 常用命令速查与一键复制</span>
+                  </span>
+                </span>
+                <span class="hero__showcase-tab" aria-hidden="true">
+                  <span class="hero__showcase-tab-name">CmdNotes</span>
+                  <span class="hero__showcase-tab-meta">COMMAND / NOTES</span>
                 </span>
               </a>
             </div>
@@ -136,6 +171,14 @@
             </span>
             <span class="hero__deco hero__deco--dot" aria-hidden="true"></span>
           </div>
+        </div>
+
+        <div class="hero__pager" role="tablist" aria-label="切换展示的工具">
+          <button type="button" class="hero__dot is-active" data-hero-index="0" role="tab" aria-selected="true" aria-label="显示 ClipRelay"></button>
+          <button type="button" class="hero__dot" data-hero-index="1" role="tab" aria-selected="false" aria-label="显示 DevKit"></button>
+          <button type="button" class="hero__dot" data-hero-index="2" role="tab" aria-selected="false" aria-label="显示 PicPress"></button>
+          <button type="button" class="hero__dot" data-hero-index="3" role="tab" aria-selected="false" aria-label="显示 CmdNotes"></button>
+          <span class="hero__pager-label" id="hero-pager-label">01 / CLIPRELAY</span>
         </div>
       </div>
     </section>
@@ -154,7 +197,7 @@
           <div class="sec-head__eyebrow" data-reveal>
             <span class="sec-head__en">TOOLS</span>
             <span class="sec-head__rule" aria-hidden="true"></span>
-            <span class="sec-head__count">03 / 03</span>
+            <span class="sec-head__count">04 / 04</span>
           </div>
           <h2 class="sec-head__title" id="tools-title" data-reveal style="--d: 70ms">
             工具<span class="sec-head__spark" aria-hidden="true">
@@ -250,7 +293,7 @@
                   </svg>
                 </span>
                 <h3 class="tool-card__name">PicPress</h3>
-                <p class="tool-card__desc">图片压缩 · 本地处理，清晰又轻巧</p>
+                <p class="tool-card__desc">图片压缩 · 调质量、改尺寸、换格式</p>
               </div>
               <div class="tool-card__foot">
                 <span class="pop-pill pop-pill--ink">
@@ -261,6 +304,39 @@
                   </span>
                 </span>
                 <span class="tool-card__meta" aria-hidden="true">IMAGE / COMPRESS</span>
+              </div>
+            </a>
+          </div>
+
+          <div class="tool-spot" data-reveal style="--d: 270ms">
+            <span class="tool-spot__back tool-spot__back--red" aria-hidden="true"></span>
+            <a class="tool-card tool-card--cmdnotes" href="/cmdnotes" data-tilt="5">
+              <span class="tool-card__num" aria-hidden="true">04</span>
+              <div class="tool-card__top">
+                <span class="tool-card__tag">TOOL 04</span>
+                <span class="tool-card__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+                </span>
+              </div>
+              <div class="tool-card__body">
+                <span class="tool-card__mark" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" width="66" height="66">
+                    <rect width="32" height="32" rx="9" fill="#141414"/>
+                    <path d="m9.5 11 5.5 5-5.5 5M17.5 21h5.5" fill="none" stroke="#4EAEBF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <h3 class="tool-card__name">CmdNotes</h3>
+                <p class="tool-card__desc">命令夹 · 常用命令速查与一键复制</p>
+              </div>
+              <div class="tool-card__foot">
+                <span class="pop-pill pop-pill--ink">
+                  <span>打开工具</span>
+                  <span class="pop-pill__arrows" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
+                  </span>
+                </span>
+                <span class="tool-card__meta" aria-hidden="true">COMMAND / NOTES</span>
               </div>
             </a>
           </div>
@@ -275,7 +351,7 @@
       <div class="tb-footer__eyebrow" data-reveal>
         <span>OUTRO</span>
         <span class="tb-footer__rule" aria-hidden="true"></span>
-        <span>03 TOOLS · ONE TOOLBOX</span>
+        <span>04 TOOLS · ONE TOOLBOX</span>
       </div>
       <div class="tb-footer__big" aria-hidden="true">OMNIKIT</div>
       <div class="tb-footer__row">

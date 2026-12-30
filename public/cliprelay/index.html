@@ -49,7 +49,8 @@
               <li><strong>选中卡片里的部分文字</strong>：松开鼠标即复制所选内容</li>
               <li><strong>点击图片卡片</strong>：复制图片（浏览器不支持时改为下载）</li>
               <li><strong>点击文件卡片</strong>：复制文件下载链接</li>
-              <li><strong>卡片右上角图标</strong>：图钉＝置顶 / 取消置顶（蓝色为已置顶）、下载＝保存文件、垃圾桶＝删除</li>
+              <li><strong>卡片右上角图标</strong>：图钉＝置顶 / 取消置顶（蓝色为已置顶）、眼睛＝预览完整长文本、下载＝保存文件、垃圾桶＝删除</li>
+              <li><strong>误删了？</strong>删除后 5 秒内可在底部点「撤销」恢复</li>
             </ul>
           </div>
         </div>
@@ -200,6 +201,31 @@
       <span>未置顶内容保留 7 天，置顶内容长期保留</span>
     </div>
   </footer>
+
+  <dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title">
+    <div class="preview-sheet">
+      <div class="preview-head">
+        <div>
+          <p class="preview-kicker">FULL CONTENT</p>
+          <h2 class="preview-title" id="preview-title">内容预览</h2>
+        </div>
+        <button type="button" class="icon-btn preview-close" id="preview-close" aria-label="关闭预览">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="preview-meta" id="preview-meta"></p>
+      <pre class="preview-body" id="preview-body" tabindex="0"></pre>
+      <div class="preview-actions">
+        <button type="button" class="btn btn--secondary" id="preview-close-btn">关闭</button>
+        <button type="button" class="btn btn--primary" id="preview-copy-btn">复制整条内容</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="undo-bar" id="undo-bar" role="status" aria-live="polite" hidden>
+    <span id="undo-text">已删除</span>
+    <button class="undo-btn" id="undo-btn" type="button">撤销</button>
+  </div>
 
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 

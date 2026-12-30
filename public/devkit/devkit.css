@@ -1114,3 +1114,80 @@ textarea.dk-code {
     animation: none;
   }
 }
+
+/* ---------- 使用说明浮层 ---------- */
+.help-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.help-popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 60;
+  width: min(380px, calc(100vw - 28px));
+  max-height: calc(100vh - 110px);
+  overflow: auto;
+  padding: 16px 18px 14px;
+  border: 2px solid var(--tb-ink);
+  border-radius: 18px;
+  background: var(--tb-paper-2);
+  color: var(--tb-ink-soft);
+  font-size: 13px;
+  line-height: 1.6;
+  box-shadow: 6px 6px 0 var(--tb-hard-color);
+  animation: help-pop 0.18s ease both;
+}
+
+.help-popover__title {
+  margin: 0 0 8px;
+  color: var(--tb-ink);
+  font-family: var(--tb-font-display);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.help-list li::marker {
+  color: var(--tb-green);
+}
+
+.help-list strong {
+  color: var(--tb-ink);
+  font-weight: 750;
+}
+
+.help-list code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--tb-paper);
+  color: var(--tb-ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+@keyframes help-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .help-popover {
+    right: -52px;
+    width: min(340px, calc(100vw - 24px));
+  }
+}
