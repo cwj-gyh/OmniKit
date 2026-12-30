@@ -209,6 +209,16 @@ export function createAppServer(config) {
     res.sendFile(path.join(PUBLIC_DIR, 'cmdnotes', 'index.html'));
   });
 
+  app.get(['/chartkit', '/chartkit/'], (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(PUBLIC_DIR, 'chartkit', 'index.html'));
+  });
+
+  app.get(['/genkit', '/genkit/'], (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(PUBLIC_DIR, 'genkit', 'index.html'));
+  });
+
   app.use(
     express.static(PUBLIC_DIR, {
       index: 'index.html',

@@ -336,7 +336,6 @@ html[data-theme="dark"] body.cmdnotes {
   position: relative;
   z-index: 1;
   flex: 1;
-  max-width: 1228px;
   padding-top: 34px;
   padding-bottom: 58px;
 }

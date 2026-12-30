@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F2E7">
+  <meta name="description" content="GenKit · 生成器工具箱：二维码与条形码生成解析、随机身份证、测试数据、密码与口令、Token。">
+  <title>GenKit · OmniKit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F6B000'/%3E%3Crect x='7.5' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23FFF9EC'/%3E%3Crect x='7.5' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3C/svg%3E">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/custom-select.css">
+  <link rel="stylesheet" href="/genkit/genkit.css">
+</head>
+<body class="genkit">
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar" id="top">
+    <div class="shell topbar__inner">
+      <nav class="crumbs" aria-label="位置">
+        <a class="brand" href="/" aria-label="返回 OmniKit 工具箱" title="返回工具箱">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="30" height="30">
+              <rect width="32" height="32" rx="9" fill="#F6B000"/>
+              <rect x="7.5" y="7.5" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+              <rect x="17" y="7.5" width="7.5" height="7.5" rx="2.2" fill="#FFF9EC"/>
+              <rect x="7.5" y="17" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+              <rect x="17" y="17" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+            </svg>
+          </span>
+          <span class="brand__name">OMNIKIT</span>
+        </a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <a class="tool-crumb" href="/genkit">GenKit</a>
+      </nav>
+      <div class="topbar__right">
+        <div class="help-wrap" id="help-wrap">
+          <button type="button" class="icon-btn" id="help-btn" aria-label="使用说明" aria-expanded="false" aria-controls="help-popover" title="使用说明">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          </button>
+          <div class="help-popover" id="help-popover" role="dialog" aria-label="使用说明" hidden>
+            <h3 class="help-popover__title">怎么用 GenKit</h3>
+            <ul class="help-list">
+              <li>左侧切换二维码、条形码、随机数据、密码口令四个模块</li>
+              <li><strong>二维码 / 条形码</strong>：上半部分生成并支持 PNG / SVG 下载，下半部分上传图片解析内容</li>
+              <li><strong>随机数据</strong>：生成合法校验位的测试身份证号，或批量生成姓名、手机、邮箱、地址、公司；可校验身份证</li>
+              <li><strong>密码口令</strong>：生成随机密码、口令短语、UUID / Token，支持批量复制</li>
+              <li>生成的身份证与测试数据仅用于测试和演示，请勿用于真实身份用途</li>
+            </ul>
+          </div>
+        </div>
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" title="主题：跟随系统（点击切换）" aria-label="切换主题">
+          <span class="theme-toggle__icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell gk-main">
+    <header class="gk-hero">
+      <div class="gk-hero__meta">
+        <span>TOOL 06 / GENERATOR KIT</span>
+        <span>QR · BARCODE · RANDOM · PASSWORD</span>
+      </div>
+      <h1 class="gk-hero__title">
+        GenKit
+        <span class="gk-hero__spark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.55 6.7 5.3 11.45 12 12-6.7.55-11.45 5.3-12 12-.55-6.7-5.3-11.45-12-12C6.7 11.45 11.45 6.7 12 0Z"/></svg>
+        </span>
+      </h1>
+      <p class="gk-hero__sub">生成器工具箱 · 二维码与条形码生成解析、随机数据、密码与口令，一站搞定。</p>
+    </header>
+
+    <div class="gk-layout">
+      <aside class="gk-nav" aria-label="生成器模块">
+        <button type="button" class="gk-nav__item is-active" data-tool="qr" aria-current="true">
+          <span class="gk-nav__num">01</span><span class="gk-nav__en">QR CODE</span><span class="gk-nav__cn">二维码</span>
+        </button>
+        <button type="button" class="gk-nav__item" data-tool="barcode">
+          <span class="gk-nav__num">02</span><span class="gk-nav__en">BARCODE</span><span class="gk-nav__cn">条形码</span>
+        </button>
+        <button type="button" class="gk-nav__item" data-tool="random">
+          <span class="gk-nav__num">03</span><span class="gk-nav__en">RANDOM</span><span class="gk-nav__cn">随机数据</span>
+        </button>
+        <button type="button" class="gk-nav__item" data-tool="password">
+          <span class="gk-nav__num">04</span><span class="gk-nav__en">PASSWORD</span><span class="gk-nav__cn">密码口令</span>
+        </button>
+      </aside>
+
+      <div class="gk-panels">
+        <!-- 01 QR -->
+        <section class="gk-panel" data-panel="qr">
+          <header class="gk-panel__head">
+            <div>
+              <p class="gk-panel__en">01 / QR CODE</p>
+              <h2 class="gk-panel__title">二维码生成与解析</h2>
+            </div>
+          </header>
+
+          <div class="gk-grid2">
+            <div class="gk-card">
+              <div class="gk-card__head">
+                <h3 class="gk-card__title">生成二维码</h3>
+                <span class="gk-tag">GENERATE</span>
+              </div>
+              <div class="gk-field">
+                <label for="qr-type">内容类型</label>
+                <select id="qr-type" class="gk-select">
+                  <option value="text">文本 / 链接</option>
+                  <option value="wifi">Wi-Fi</option>
+                  <option value="vcard">名片 vCard</option>
+                  <option value="email">邮箱</option>
+                  <option value="sms">短信</option>
+                </select>
+              </div>
+
+              <div class="gk-qr-fields" data-qr-fields="text">
+                <div class="gk-field">
+                  <label for="qr-text">文本或链接</label>
+                  <textarea id="qr-text" class="gk-code" rows="3" spellcheck="false" placeholder="https://example.com">https://omnkit.local</textarea>
+                </div>
+              </div>
+
+              <div class="gk-qr-fields" data-qr-fields="wifi" hidden>
+                <div class="gk-field">
+                  <label for="qr-wifi-ssid">Wi-Fi 名称（SSID）</label>
+                  <input id="qr-wifi-ssid" class="gk-input" type="text" autocomplete="off" placeholder="MyWiFi">
+                </div>
+                <div class="gk-grid2 gk-grid2--tight">
+                  <div class="gk-field">
+                    <label for="qr-wifi-pass">密码</label>
+                    <input id="qr-wifi-pass" class="gk-input" type="text" autocomplete="off" placeholder="password">
+                  </div>
+                  <div class="gk-field">
+                    <label for="qr-wifi-enc">加密方式</label>
+                    <select id="qr-wifi-enc" class="gk-select">
+                      <option value="WPA">WPA / WPA2 / WPA3</option>
+                      <option value="WEP">WEP</option>
+                      <option value="nopass">无密码</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="gk-check"><input type="checkbox" id="qr-wifi-hidden">隐藏网络</label>
+              </div>
+
+              <div class="gk-qr-fields" data-qr-fields="vcard" hidden>
+                <div class="gk-grid2 gk-grid2--tight">
+                  <div class="gk-field">
+                    <label for="qr-vcard-name">姓名</label>
+                    <input id="qr-vcard-name" class="gk-input" type="text" autocomplete="off" placeholder="张三">
+                  </div>
+                  <div class="gk-field">
+                    <label for="qr-vcard-phone">电话</label>
+                    <input id="qr-vcard-phone" class="gk-input" type="text" autocomplete="off" placeholder="13800138000">
+                  </div>
+                  <div class="gk-field">
+                    <label for="qr-vcard-email">邮箱</label>
+                    <input id="qr-vcard-email" class="gk-input" type="text" autocomplete="off" placeholder="hi@example.com">
+                  </div>
+                  <div class="gk-field">
+                    <label for="qr-vcard-org">公司 / 组织</label>
+                    <input id="qr-vcard-org" class="gk-input" type="text" autocomplete="off" placeholder="OmniKit">
+                  </div>
+                </div>
+              </div>
+
+              <div class="gk-qr-fields" data-qr-fields="email" hidden>
+                <div class="gk-field">
+                  <label for="qr-email-to">收件人</label>
+                  <input id="qr-email-to" class="gk-input" type="text" autocomplete="off" placeholder="hi@example.com">
+                </div>
+                <div class="gk-field">
+                  <label for="qr-email-subject">主题</label>
+                  <input id="qr-email-subject" class="gk-input" type="text" autocomplete="off" placeholder="可选">
+                </div>
+                <div class="gk-field">
+                  <label for="qr-email-body">正文</label>
+                  <textarea id="qr-email-body" class="gk-code gk-code--sm" rows="3" spellcheck="false" placeholder="可选"></textarea>
+                </div>
+              </div>
+
+              <div class="gk-qr-fields" data-qr-fields="sms" hidden>
+                <div class="gk-field">
+                  <label for="qr-sms-phone">手机号</label>
+                  <input id="qr-sms-phone" class="gk-input" type="text" autocomplete="off" placeholder="13800138000">
+                </div>
+                <div class="gk-field">
+                  <label for="qr-sms-body">短信内容</label>
+                  <textarea id="qr-sms-body" class="gk-code gk-code--sm" rows="3" spellcheck="false" placeholder="你好"></textarea>
+                </div>
+              </div>
+
+              <div class="gk-grid2 gk-grid2--tight">
+                <div class="gk-field">
+                  <label for="qr-ec">容错级别</label>
+                  <select id="qr-ec" class="gk-select">
+                    <option value="L">L（7%）</option>
+                    <option value="M" selected>M（15%）</option>
+                    <option value="Q">Q（25%）</option>
+                    <option value="H">H（30%）</option>
+                  </select>
+                </div>
+                <div class="gk-field">
+                  <label for="qr-size">导出尺寸 <output id="qr-size-val">420</output> px</label>
+                  <input id="qr-size" class="gk-range" type="range" min="160" max="1000" step="20" value="420">
+                </div>
+                <div class="gk-field">
+                  <label for="qr-margin">留白（模块）</label>
+                  <input id="qr-margin" class="gk-input" type="number" min="0" max="10" step="1" value="4">
+                </div>
+                <div class="gk-field">
+                  <label for="qr-fg">前景色</label>
+                  <input id="qr-fg" class="gk-color" type="color" value="#141414">
+                </div>
+                <div class="gk-field">
+                  <label for="qr-bg">背景色</label>
+                  <input id="qr-bg" class="gk-color" type="color" value="#fffcf4">
+                </div>
+                <div class="gk-field">
+                  <label for="qr-logo">中心 Logo（可选）</label>
+                  <div class="gk-inline">
+                    <button type="button" class="gk-mini" id="qr-logo-btn">选择图片</button>
+                    <button type="button" class="gk-mini" id="qr-logo-clear" hidden>移除</button>
+                    <input id="qr-logo" type="file" accept="image/*" hidden>
+                  </div>
+                </div>
+              </div>
+
+              <div class="gk-preview gk-preview--qr" id="qr-preview"></div>
+              <p class="gk-hint" id="qr-hint">输入内容后自动生成，可下载 PNG 或 SVG</p>
+              <div class="gk-actions">
+                <button type="button" class="gk-btn gk-btn--pink" id="qr-download-png">下载 PNG</button>
+                <button type="button" class="gk-btn" id="qr-download-svg">下载 SVG</button>
+                <button type="button" class="gk-btn gk-btn--ghost" id="qr-copy-content">复制内容</button>
+              </div>
+            </div>
+
+            <div class="gk-card">
+              <div class="gk-card__head">
+                <h3 class="gk-card__title">解析二维码</h3>
+                <span class="gk-tag">DECODE</span>
+              </div>
+              <div class="gk-drop" id="qr-drop" role="button" tabindex="0" aria-label="上传二维码图片">
+                <span class="gk-drop__mark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M17 20h4M14 20h.01M20 20h.01"/></svg>
+                </span>
+                <span class="gk-drop__title">点击选择或拖入二维码图片</span>
+                <span class="gk-drop__hint">支持 PNG / JPG / WebP 截图</span>
+                <input id="qr-decode-file" type="file" accept="image/*" hidden>
+              </div>
+              <div class="gk-decode-preview" id="qr-decode-preview" hidden></div>
+              <div class="gk-decode-result" id="qr-decode-result" hidden>
+                <div class="gk-decode-meta"><span class="gk-tag" id="qr-decode-type">TEXT</span><button type="button" class="gk-mini" id="qr-decode-copy">复制结果</button></div>
+                <pre class="gk-result" id="qr-decode-text" tabindex="0"></pre>
+              </div>
+              <p class="gk-hint" id="qr-decode-hint">上传后自动识别，识别结果仅在本机处理</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 BARCODE -->
+        <section class="gk-panel" data-panel="barcode" hidden>
+          <header class="gk-panel__head">
+            <div>
+              <p class="gk-panel__en">02 / BARCODE</p>
+              <h2 class="gk-panel__title">条形码生成与解析</h2>
+            </div>
+          </header>
+
+          <div class="gk-grid2">
+            <div class="gk-card">
+              <div class="gk-card__head">
+                <h3 class="gk-card__title">生成条形码</h3>
+                <span class="gk-tag">GENERATE</span>
+              </div>
+              <div class="gk-grid2 gk-grid2--tight">
+                <div class="gk-field">
+                  <label for="bc-format">条码格式</label>
+                  <select id="bc-format" class="gk-select">
+                    <option value="CODE128">Code 128</option>
+                    <option value="EAN13">EAN-13</option>
+                    <option value="EAN8">EAN-8</option>
+                    <option value="UPC">UPC-A</option>
+                    <option value="CODE39">Code 39</option>
+                  </select>
+                </div>
+                <div class="gk-field">
+                  <label for="bc-width">条宽</label>
+                  <input id="bc-width" class="gk-input" type="number" min="1" max="5" step="1" value="2">
+                </div>
+              </div>
+              <div class="gk-field">
+                <label for="bc-value">条码内容</label>
+                <div class="gk-inline">
+                  <input id="bc-value" class="gk-input" type="text" autocomplete="off" spellcheck="false" placeholder="输入条码内容">
+                  <button type="button" class="gk-mini" id="bc-example">示例</button>
+                </div>
+              </div>
+              <div class="gk-grid2 gk-grid2--tight">
+                <div class="gk-field">
+                  <label for="bc-height">高度 px</label>
+                  <input id="bc-height" class="gk-input" type="number" min="40" max="260" step="10" value="110">
+                </div>
+                <div class="gk-field">
+                  <label for="bc-margin">留白 px</label>
+                  <input id="bc-margin" class="gk-input" type="number" min="0" max="40" step="2" value="12">
+                </div>
+                <div class="gk-field">
+                  <label for="bc-color">条码颜色</label>
+                  <input id="bc-color" class="gk-color" type="color" value="#141414">
+                </div>
+                <div class="gk-field">
+                  <label for="bc-bg">背景颜色</label>
+                  <input id="bc-bg" class="gk-color" type="color" value="#ffffff">
+                </div>
+              </div>
+              <label class="gk-check"><input type="checkbox" id="bc-display" checked>在条码下方显示内容</label>
+              <div class="gk-preview gk-preview--barcode" id="bc-preview"></div>
+              <p class="gk-hint" id="bc-hint">支持 Code 128 / EAN-13 / EAN-8 / UPC-A / Code 39</p>
+              <div class="gk-actions">
+                <button type="button" class="gk-btn gk-btn--pink" id="bc-download-png">下载 PNG</button>
+                <button type="button" class="gk-btn" id="bc-download-svg">下载 SVG</button>
+                <button type="button" class="gk-btn gk-btn--ghost" id="bc-copy-content">复制内容</button>
+              </div>
+            </div>
+
+            <div class="gk-card">
+              <div class="gk-card__head">
+                <h3 class="gk-card__title">解析条形码</h3>
+                <span class="gk-tag">DECODE</span>
+              </div>
+              <div class="gk-drop" id="bc-drop" role="button" tabindex="0" aria-label="上传条形码图片">
+                <span class="gk-drop__mark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14"/></svg>
+                </span>
+                <span class="gk-drop__title">点击选择或拖入条形码图片</span>
+                <span class="gk-drop__hint">支持生成的条码或截图</span>
+                <input id="bc-decode-file" type="file" accept="image/*" hidden>
+              </div>
+              <div class="gk-decode-preview" id="bc-decode-preview" hidden></div>
+              <div class="gk-decode-result" id="bc-decode-result" hidden>
+                <div class="gk-decode-meta"><span class="gk-tag" id="bc-decode-type">BARCODE</span><button type="button" class="gk-mini" id="bc-decode-copy">复制结果</button></div>
+                <pre class="gk-result" id="bc-decode-text" tabindex="0"></pre>
+              </div>
+              <p class="gk-hint" id="bc-decode-hint">上传后自动识别条码格式和内容</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 RANDOM -->
+        <section class="gk-panel" data-panel="random" hidden>
+          <header class="gk-panel__head">
+            <div>
+              <p class="gk-panel__en">03 / RANDOM DATA</p>
+              <h2 class="gk-panel__title">随机数据生成</h2>
+            </div>
+          </header>
+
+          <div class="gk-card">
+            <div class="gk-card__head">
+              <h3 class="gk-card__title">随机身份证号（18 位）</h3>
+              <span class="gk-tag">TEST ONLY</span>
+            </div>
+            <p class="gk-warn">仅用于测试、演示和表单联调，请勿用于真实身份伪造或非法用途。</p>
+            <div class="gk-grid4">
+              <div class="gk-field">
+                <label for="id-region">省份 / 地区</label>
+                <select id="id-region" class="gk-select">
+                  <option value="random">随机</option>
+                </select>
+              </div>
+              <div class="gk-field">
+                <label for="id-gender">性别</label>
+                <select id="id-gender" class="gk-select">
+                  <option value="random">随机</option>
+                  <option value="male">男</option>
+                  <option value="female">女</option>
+                </select>
+              </div>
+              <div class="gk-field">
+                <label for="id-birth-start">出生日期起</label>
+                <input id="id-birth-start" class="gk-input" type="date" value="1980-01-01">
+              </div>
+              <div class="gk-field">
+                <label for="id-birth-end">出生日期止</label>
+                <input id="id-birth-end" class="gk-input" type="date" value="2005-12-31">
+              </div>
+            </div>
+            <div class="gk-inline gk-inline--end">
+              <label class="gk-inline-field">数量 <input id="id-count" class="gk-input gk-input--count" type="number" min="1" max="50" value="5"></label>
+              <button type="button" class="gk-btn gk-btn--pink" id="id-generate">生成身份证号</button>
+              <button type="button" class="gk-btn gk-btn--ghost" id="id-copy">复制全部</button>
+              <button type="button" class="gk-btn gk-btn--ghost" id="id-csv">导出 CSV</button>
+            </div>
+            <pre class="gk-result" id="id-output" tabindex="0" placeholder="点击生成后显示结果"></pre>
+          </div>
+
+          <div class="gk-card">
+            <div class="gk-card__head">
+              <h3 class="gk-card__title">测试数据批量生成</h3>
+              <span class="gk-tag">BATCH</span>
+            </div>
+            <div class="gk-grid3">
+              <div class="gk-field">
+                <label for="fake-type">数据类型</label>
+                <select id="fake-type" class="gk-select">
+                  <option value="name">中文姓名</option>
+                  <option value="phone">手机号</option>
+                  <option value="email">邮箱</option>
+                  <option value="address">地址</option>
+                  <option value="company">公司名称</option>
+                </select>
+              </div>
+              <div class="gk-field">
+                <label for="fake-count">数量</label>
+                <input id="fake-count" class="gk-input" type="number" min="1" max="100" value="10">
+              </div>
+              <div class="gk-field gk-field--end">
+                <button type="button" class="gk-btn gk-btn--pink" id="fake-generate">生成测试数据</button>
+              </div>
+            </div>
+            <div class="gk-actions">
+              <button type="button" class="gk-btn gk-btn--ghost" id="fake-copy">复制全部</button>
+              <button type="button" class="gk-btn gk-btn--ghost" id="fake-csv">导出 CSV</button>
+            </div>
+            <pre class="gk-result" id="fake-output" tabindex="0"></pre>
+          </div>
+
+          <div class="gk-card">
+            <div class="gk-card__head">
+              <h3 class="gk-card__title">身份证号校验</h3>
+              <span class="gk-tag">VALIDATE</span>
+            </div>
+            <div class="gk-inline">
+              <input id="id-validate-input" class="gk-input" type="text" maxlength="18" autocomplete="off" spellcheck="false" placeholder="输入 18 位身份证号">
+              <button type="button" class="gk-btn gk-btn--pink" id="id-validate-btn">校验</button>
+            </div>
+            <pre class="gk-result gk-result--short" id="id-validate-output" tabindex="0"></pre>
+          </div>
+        </section>
+
+        <!-- 04 PASSWORD -->
+        <section class="gk-panel" data-panel="password" hidden>
+          <header class="gk-panel__head">
+            <div>
+              <p class="gk-panel__en">04 / PASSWORD &amp; TOKEN</p>
+              <h2 class="gk-panel__title">密码与口令生成</h2>
+            </div>
+          </header>
+
+          <div class="gk-card">
+            <div class="gk-card__head">
+              <h3 class="gk-card__title">随机密码</h3>
+              <span class="gk-tag">STRONG</span>
+            </div>
+            <div class="gk-grid3">
+              <div class="gk-field">
+                <label for="pwd-length">长度 <output id="pwd-length-val">16</output></label>
+                <input id="pwd-length" class="gk-range" type="range" min="6" max="64" value="16">
+              </div>
+              <div class="gk-field">
+                <label for="pwd-count">数量</label>
+                <input id="pwd-count" class="gk-input" type="number" min="1" max="50" value="5">
+              </div>
+              <div class="gk-field gk-field--end">
+                <button type="button" class="gk-btn gk-btn--pink" id="pwd-generate">生成密码</button>
+              </div>
+            </div>
+            <div class="gk-checks">
+              <label class="gk-check"><input type="checkbox" id="pwd-upper" checked>大写字母</label>
+              <label class="gk-check"><input type="checkbox" id="pwd-lower" checked>小写字母</label>
+              <label class="gk-check"><input type="checkbox" id="pwd-digits" checked>数字</label>
+              <label class="gk-check"><input type="checkbox" id="pwd-symbols" checked>符号</label>
+              <label class="gk-check"><input type="checkbox" id="pwd-no-ambiguous">排除易混淆字符（0O1lI）</label>
+            </div>
+            <div class="gk-actions gk-actions--between">
+              <span class="gk-strength" id="pwd-strength">强度：—</span>
+              <span class="gk-inline">
+                <button type="button" class="gk-btn gk-btn--ghost" id="pwd-copy">复制全部</button>
+              </span>
+            </div>
+            <pre class="gk-result" id="pwd-output" tabindex="0"></pre>
+          </div>
+
+          <div class="gk-card">
+            <div class="gk-card__head">
+              <h3 class="gk-card__title">口令短语</h3>
+              <span class="gk-tag">PASSPHRASE</span>
+            </div>
+            <div class="gk-grid4">
+              <div class="gk-field">
+                <label for="phrase-words">单词数</label>
+                <input id="phrase-words" class="gk-input" type="number" min="3" max="8" value="4">
+              </div>
+              <div class="gk-field">
+                <label for="phrase-sep">分隔符</label>
+                <select id="phrase-sep" class="gk-select">
+                  <option value="-">短横线 -</option>
+                  <option value="_">下划线 _</option>
+                  <option value=".">点 .</option>
+                  <option value=" ">空格</option>
+                </select>
+              </div>
+              <div class="gk-field">
+                <label for="phrase-count">数量</label>
+                <input id="phrase-count" class="gk-input" type="number" min="1" max="20" value="3">
+              </div>
+              <div class="gk-field gk-field--end">
+                <button type="button" class="gk-btn gk-btn--pink" id="phrase-generate">生成口令</button>
+              </div>
+            </div>
+            <div class="gk-checks">
+              <label class="gk-check"><input type="checkbox" id="phrase-cap" checked>首字母大写</label>
+              <label class="gk-check"><input type="checkbox" id="phrase-number" checked>追加随机数字</label>
+            </div>
+            <div class="gk-actions">
+              <button type="button" class="gk-btn gk-btn--ghost" id="phrase-copy">复制全部</button>
+            </div>
+            <pre class="gk-result" id="phrase-output" tabindex="0"></pre>
+          </div>
+
+          <div class="gk-card">
+            <div class="gk-card__head">
+              <h3 class="gk-card__title">UUID / Token / API Key</h3>
+              <span class="gk-tag">TOKEN</span>
+            </div>
+            <div class="gk-grid3">
+              <div class="gk-field">
+                <label for="token-type">类型</label>
+                <select id="token-type" class="gk-select">
+                  <option value="uuid">UUID v4</option>
+                  <option value="hex">Hex 32 位</option>
+                  <option value="base64">Base64URL 32 位</option>
+                  <option value="apikey">API Key（sk_ 开头）</option>
+                </select>
+              </div>
+              <div class="gk-field">
+                <label for="token-count">数量</label>
+                <input id="token-count" class="gk-input" type="number" min="1" max="50" value="5">
+              </div>
+              <div class="gk-field gk-field--end">
+                <button type="button" class="gk-btn gk-btn--pink" id="token-generate">生成</button>
+              </div>
+            </div>
+            <div class="gk-actions">
+              <button type="button" class="gk-btn gk-btn--ghost" id="token-copy">复制全部</button>
+            </div>
+            <pre class="gk-result" id="token-output" tabindex="0"></pre>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="gk-foot">
+    <div class="shell gk-foot__inner">
+      <span>GENKIT — GENERATOR KIT</span>
+      <span>二维码 · 条形码 · 随机数据 · 密码口令</span>
+    </div>
+  </footer>
+
+  <div class="gk-toast" id="gk-toast" role="status" aria-live="polite"></div>
+
+  <script src="/help.js"></script>
+  <script src="/custom-select.js"></script>
+  <script src="/vendor/jsQR.js"></script>
+  <script src="/vendor/qrcode-generator.js"></script>
+  <script src="/vendor/jsbarcode.min.js"></script>
+  <script src="/vendor/zxing.min.js"></script>
+  <script src="/genkit/genkit.js"></script>
+</body>
+</html>

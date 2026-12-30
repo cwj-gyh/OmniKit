@@ -92,6 +92,8 @@ test('工具箱首页与 ClipRelay 工具页可访问并带安全头', async () 
   assert.match(homeHtml, /href="\/devkit"/);
   assert.match(homeHtml, /href="\/picpress"/);
   assert.match(homeHtml, /href="\/cmdnotes"/);
+  assert.match(homeHtml, /href="\/chartkit"/);
+  assert.match(homeHtml, /href="\/genkit"/);
 
   const tool = await fetch(`${baseUrl}/cliprelay`);
   assert.equal(tool.status, 200);
@@ -134,6 +136,30 @@ test('工具箱首页与 ClipRelay 工具页可访问并带安全头', async () 
   assert.equal((await fetch(`${baseUrl}/cmdnotes/`)).status, 200);
   assert.equal((await fetch(`${baseUrl}/cmdnotes/cmdnotes.js`)).status, 200);
   assert.equal((await fetch(`${baseUrl}/cmdnotes/cmdnotes.css`)).status, 200);
+
+  const chartkit = await fetch(`${baseUrl}/chartkit`);
+  assert.equal(chartkit.status, 200);
+  assert.match(chartkit.headers.get('content-type'), /text\/html/);
+  const chartkitHtml = await chartkit.text();
+  assert.match(chartkitHtml, /ChartKit/);
+  assert.match(chartkitHtml, /\/chartkit\/chartkit\.js/);
+  assert.equal((await fetch(`${baseUrl}/chartkit/`)).status, 200);
+  assert.equal((await fetch(`${baseUrl}/chartkit/chartkit.js`)).status, 200);
+  assert.equal((await fetch(`${baseUrl}/chartkit/chartkit.css`)).status, 200);
+
+  const genkit = await fetch(`${baseUrl}/genkit`);
+  assert.equal(genkit.status, 200);
+  assert.match(genkit.headers.get('content-type'), /text\/html/);
+  const genkitHtml = await genkit.text();
+  assert.match(genkitHtml, /GenKit/);
+  assert.match(genkitHtml, /\/genkit\/genkit\.js/);
+  assert.equal((await fetch(`${baseUrl}/genkit/`)).status, 200);
+  assert.equal((await fetch(`${baseUrl}/genkit/genkit.js`)).status, 200);
+  assert.equal((await fetch(`${baseUrl}/genkit/genkit.css`)).status, 200);
+  assert.equal((await fetch(`${baseUrl}/vendor/jsQR.js`)).status, 200);
+  assert.equal((await fetch(`${baseUrl}/vendor/jsbarcode.min.js`)).status, 200);
+  assert.equal((await fetch(`${baseUrl}/vendor/zxing.min.js`)).status, 200);
+  assert.equal((await fetch(`${baseUrl}/vendor/qrcode-generator.js`)).status, 200);
 
   const legacy = await fetch(`${baseUrl}/?room=AB12`, { redirect: 'manual' });
   assert.equal(legacy.status, 302);

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F2E7">
+  <meta name="description" content="ChartKit · 图表工坊：粘贴或编辑数据，实时生成柱状图、条形图、折线图、饼图、环形图、散点图、雷达图、漏斗图、热力图，导出 PNG / SVG。">
+  <title>ChartKit · OmniKit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F6B000'/%3E%3Crect x='7.5' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='7.5' width='7.5' height='7.5' rx='2.2' fill='%23FFF9EC'/%3E%3Crect x='7.5' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3Crect x='17' y='17' width='7.5' height='7.5' rx='2.2' fill='%23141414'/%3E%3C/svg%3E">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/custom-select.css">
+  <link rel="stylesheet" href="/chartkit/chartkit.css">
+</head>
+<body class="chartkit">
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar" id="top">
+    <div class="shell topbar__inner">
+      <nav class="crumbs" aria-label="位置">
+        <a class="brand" href="/" aria-label="返回 OmniKit 工具箱" title="返回工具箱">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="30" height="30">
+              <rect width="32" height="32" rx="9" fill="#F6B000"/>
+              <rect x="7.5" y="7.5" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+              <rect x="17" y="7.5" width="7.5" height="7.5" rx="2.2" fill="#FFF9EC"/>
+              <rect x="7.5" y="17" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+              <rect x="17" y="17" width="7.5" height="7.5" rx="2.2" fill="#141414"/>
+            </svg>
+          </span>
+          <span class="brand__name">OMNIKIT</span>
+        </a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <a class="tool-crumb" href="/chartkit">ChartKit</a>
+      </nav>
+      <div class="topbar__right">
+        <div class="help-wrap" id="help-wrap">
+          <button type="button" class="icon-btn" id="help-btn" aria-label="使用说明" aria-expanded="false" aria-controls="help-popover" title="使用说明">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          </button>
+          <div class="help-popover" id="help-popover" role="dialog" aria-label="使用说明" hidden>
+            <h3 class="help-popover__title">怎么用 ChartKit</h3>
+            <ul class="help-list">
+              <li>左侧选择图表类型，在表格里直接修改数据或增删行列</li>
+              <li>支持粘贴 / 导入 CSV、TSV、JSON，第一列是分类，其余列是数值系列</li>
+              <li>调整标题、图例、颜色、尺寸等配置，右侧实时预览</li>
+              <li>饼图、环形图、漏斗图使用第一个数值列；热力图使用全部数值列</li>
+              <li>点右上角「下载 PNG / 下载 SVG」导出成图；支持导出 / 导入配置和本地自动保存</li>
+            </ul>
+          </div>
+        </div>
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" title="主题：跟随系统（点击切换）" aria-label="切换主题">
+          <span class="theme-toggle__icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell ck-main">
+    <header class="ck-hero">
+      <div class="ck-hero__meta">
+        <span>TOOL 05 / CHART STUDIO</span>
+        <span>SVG · PNG · 9 TYPES</span>
+      </div>
+      <h1 class="ck-hero__title">
+        ChartKit
+        <span class="ck-hero__spark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.55 6.7 5.3 11.45 12 12-6.7.55-11.45 5.3-12 12-.55-6.7-5.3-11.45-12-12C6.7 11.45 11.45 6.7 12 0Z"/></svg>
+        </span>
+      </h1>
+      <p class="ck-hero__sub">图表工坊 · 粘贴或编辑数据，实时生成图表，导出高清 PNG / SVG。</p>
+    </header>
+
+    <div class="ck-layout">
+      <aside class="ck-panel" aria-label="图表配置">
+        <section class="ck-section">
+          <div class="ck-section__head">
+            <h2>图表类型</h2>
+            <span class="ck-section__hint">点击切换</span>
+          </div>
+          <div class="ck-types" id="ck-types" role="radiogroup" aria-label="图表类型"></div>
+        </section>
+
+        <section class="ck-section">
+          <div class="ck-section__head">
+            <h2>数据</h2>
+            <div class="ck-section__actions">
+              <button type="button" class="ck-mini" id="ck-import-data">导入文件</button>
+              <input type="file" id="ck-data-file" accept=".csv,.tsv,.txt,.json,text/csv,application/json" hidden>
+            </div>
+          </div>
+          <div class="ck-table-wrap">
+            <table class="ck-table" id="ck-table">
+              <thead id="ck-thead"></thead>
+              <tbody id="ck-tbody"></tbody>
+            </table>
+          </div>
+          <div class="ck-row-actions">
+            <button type="button" class="ck-mini" id="ck-add-row">+ 添加行</button>
+            <button type="button" class="ck-mini" id="ck-add-col">+ 添加列</button>
+            <span class="ck-table-hint" id="ck-table-hint">第一列为分类 / X 轴</span>
+          </div>
+          <details class="ck-bulk" id="ck-bulk">
+            <summary>批量粘贴 CSV / TSV / JSON</summary>
+            <textarea class="ck-bulk__input" id="ck-bulk-input" rows="5" spellcheck="false" placeholder="分类,系列1,系列2&#10;1月,120,45&#10;2月,168,62"></textarea>
+            <button type="button" class="ck-btn ck-btn--purple ck-btn--sm" id="ck-bulk-apply">解析并替换数据</button>
+          </details>
+        </section>
+
+        <section class="ck-section">
+          <div class="ck-section__head">
+            <h2>标题与坐标轴</h2>
+          </div>
+          <label class="ck-field">
+            <span>标题</span>
+            <input id="ck-title" type="text" maxlength="80" autocomplete="off" placeholder="图表标题">
+          </label>
+          <label class="ck-field">
+            <span>副标题</span>
+            <input id="ck-subtitle" type="text" maxlength="100" autocomplete="off" placeholder="可选副标题">
+          </label>
+          <div class="ck-grid2">
+            <label class="ck-field">
+              <span>X 轴名称</span>
+              <input id="ck-xlabel" type="text" maxlength="30" autocomplete="off" placeholder="可选">
+            </label>
+            <label class="ck-field">
+              <span>Y 轴名称</span>
+              <input id="ck-ylabel" type="text" maxlength="30" autocomplete="off" placeholder="可选">
+            </label>
+          </div>
+        </section>
+
+        <section class="ck-section">
+          <div class="ck-section__head">
+            <h2>样式</h2>
+          </div>
+          <div class="ck-grid2">
+            <label class="ck-field">
+              <span>配色</span>
+              <select id="ck-palette" class="ck-select"></select>
+            </label>
+            <label class="ck-field">
+              <span>背景</span>
+              <select id="ck-background" class="ck-select">
+                <option value="paper">纸白</option>
+                <option value="white">纯白</option>
+                <option value="transparent">透明</option>
+                <option value="dark">深色</option>
+              </select>
+            </label>
+            <label class="ck-field">
+              <span>图例位置</span>
+              <select id="ck-legend-pos" class="ck-select">
+                <option value="top">上方</option>
+                <option value="bottom">下方</option>
+                <option value="right">右侧</option>
+              </select>
+            </label>
+            <label class="ck-field">
+              <span>数据排序</span>
+              <select id="ck-sort" class="ck-select">
+                <option value="none">不排序</option>
+                <option value="desc">降序</option>
+                <option value="asc">升序</option>
+              </select>
+            </label>
+            <label class="ck-field">
+              <span>小数位</span>
+              <select id="ck-decimals" class="ck-select">
+                <option value="0">0 位</option>
+                <option value="1">1 位</option>
+                <option value="2">2 位</option>
+                <option value="3">3 位</option>
+                <option value="4">4 位</option>
+              </select>
+            </label>
+            <label class="ck-field">
+              <span>数值前缀</span>
+              <input id="ck-prefix" type="text" maxlength="10" autocomplete="off" placeholder="如 ¥">
+            </label>
+            <label class="ck-field">
+              <span>数值后缀</span>
+              <input id="ck-suffix" type="text" maxlength="10" autocomplete="off" placeholder="如 %">
+            </label>
+          </div>
+          <div class="ck-toggles">
+            <label class="ck-check"><input type="checkbox" id="ck-legend">显示图例</label>
+            <label class="ck-check"><input type="checkbox" id="ck-grid">显示网格</label>
+            <label class="ck-check"><input type="checkbox" id="ck-datalabels">显示数值</label>
+            <label class="ck-check" data-option="line"><input type="checkbox" id="ck-smooth">平滑曲线</label>
+            <label class="ck-check" data-option="line"><input type="checkbox" id="ck-area">面积填充</label>
+            <label class="ck-check" data-option="line"><input type="checkbox" id="ck-points">数据点</label>
+            <label class="ck-check" data-option="bar"><input type="checkbox" id="ck-stacked">堆叠柱状</label>
+          </div>
+          <div class="ck-colors" id="ck-colors" aria-label="系列颜色"></div>
+        </section>
+
+        <section class="ck-section">
+          <div class="ck-section__head">
+            <h2>画布与导出</h2>
+          </div>
+          <div class="ck-grid2">
+            <label class="ck-field">
+              <span>尺寸预设</span>
+              <select id="ck-size-preset" class="ck-select">
+                <option value="960x540">16:9 · 960×540</option>
+                <option value="800x600">4:3 · 800×600</option>
+                <option value="720x720">1:1 · 720×720</option>
+                <option value="540x960">9:16 · 540×960</option>
+                <option value="custom">自定义</option>
+              </select>
+            </label>
+            <label class="ck-field">
+              <span>PNG 倍率</span>
+              <select id="ck-export-scale" class="ck-select">
+                <option value="1">1x</option>
+                <option value="2">2x</option>
+                <option value="3">3x</option>
+              </select>
+            </label>
+            <label class="ck-field">
+              <span>宽度 px</span>
+              <input id="ck-width" type="number" min="320" max="2400" step="10" inputmode="numeric">
+            </label>
+            <label class="ck-field">
+              <span>高度 px</span>
+              <input id="ck-height" type="number" min="240" max="2400" step="10" inputmode="numeric">
+            </label>
+          </div>
+          <div class="ck-panel-foot">
+            <button type="button" class="ck-btn ck-btn--ghost" id="ck-reset">重置示例</button>
+            <button type="button" class="ck-btn ck-btn--ghost" id="ck-export-config">导出配置</button>
+            <button type="button" class="ck-btn ck-btn--ghost" id="ck-import-config">导入配置</button>
+            <input type="file" id="ck-config-file" accept=".json,application/json" hidden>
+          </div>
+        </section>
+      </aside>
+
+      <section class="ck-preview-col" aria-label="图表预览">
+        <div class="ck-preview-card">
+          <div class="ck-preview-head">
+            <div>
+              <p class="ck-preview-kicker">LIVE PREVIEW</p>
+              <h2 class="ck-preview-title" id="ck-preview-title">柱状图</h2>
+            </div>
+            <div class="ck-actions">
+              <button type="button" class="ck-btn ck-btn--ink" id="ck-download-png">下载 PNG</button>
+              <button type="button" class="ck-btn ck-btn--purple" id="ck-download-svg">下载 SVG</button>
+            </div>
+          </div>
+          <div class="ck-svg-wrap" id="ck-svg-wrap">
+            <div class="ck-empty" id="ck-empty" hidden>
+              <p>请至少输入一行有效数据</p>
+            </div>
+          </div>
+          <p class="ck-preview-foot" id="ck-preview-foot">在左侧修改数据与样式，图表会实时更新</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="ck-foot">
+    <div class="shell ck-foot__inner">
+      <span>CHARTKIT — CHART MAKER</span>
+      <span>9 种图表 · SVG 矢量绘制 · PNG / SVG 导出</span>
+    </div>
+  </footer>
+
+  <div class="ck-toast" id="ck-toast" role="status" aria-live="polite"></div>
+
+  <script src="/help.js"></script>
+  <script src="/custom-select.js"></script>
+  <script src="/chartkit/chartkit.js"></script>
+</body>
+</html>
